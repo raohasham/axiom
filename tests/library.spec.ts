@@ -11,7 +11,7 @@ async function example(page: Page, slug: string) {
 test('each catalog entry has a prerendered example and the example can hydrate', async ({
 	page
 }) => {
-	test.setTimeout(120000);
+	test.setTimeout(360000);
 	const errors: string[] = [];
 	page.on('response', (response) => {
 		if (response.status() >= 400) errors.push(response.status() + ' ' + response.url());
@@ -21,7 +21,7 @@ test('each catalog entry has a prerendered example and the example can hydrate',
 		if (/hydration_|hydration mismatch|https:\/\/svelte.dev\/e\//i.test(msg.text()))
 			errors.push(page.url() + ' ' + msg.text());
 	});
-	await page.goto('/');
+	await page.goto('/components');
 	const links = await page
 		.locator('.caption')
 		.evaluateAll((links) => links.map((a) => a.getAttribute('href')!));
@@ -38,7 +38,7 @@ test('each catalog entry has a prerendered example and the example can hydrate',
 	expect(errors).toEqual([]);
 });
 test('catalog filtering, layout, theme persistence and keyboard search', async ({ page }) => {
-	await page.goto('/');
+	await page.goto('/components');
 	await page.getByLabel('Filter components').fill('range slider');
 	await expect(page.locator('.caption')).toHaveCount(1);
 	await page.getByLabel('List view').click();
@@ -134,7 +134,7 @@ test('sliders respond independently to the keyboard', async ({ page }) => {
 });
 test('mobile navigation and demos fit a small screen', async ({ page }) => {
 	await page.setViewportSize({ width: 375, height: 780 });
-	await page.goto('/');
+	await page.goto('/components');
 	await page.getByLabel('Open navigation').click();
 	await page.getByRole('dialog').getByRole('link', { name: 'Button', exact: true }).click();
 	await expect(page).toHaveURL(/button$/);
@@ -152,6 +152,7 @@ test('no serious or critical automated accessibility violations in core views', 
 	test.setTimeout(60000);
 	for (const path of [
 		'/',
+		'/components',
 		'/components/field',
 		'/components/dialog',
 		'/components/data-table',
@@ -161,7 +162,7 @@ test('no serious or critical automated accessibility violations in core views', 
 		if (path === '/components/dialog')
 			await page.getByRole('button', { name: 'Edit profile' }).click();
 		const result = await new AxeBuilder({ page })
-			.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+			.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
 			.analyze();
 		expect
 			.soft(

@@ -14,12 +14,16 @@
 	import type { LayoutProps } from './$types';
 	import Sidebar from '../site/Sidebar.svelte';
 	import { alphabetical } from '../catalog.js';
+	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	let { children }: LayoutProps = $props();
+	let home = $derived(page.url.pathname === '/');
+	let shortcut = $state('Ctrl K');
 	let search = $state(false),
 		nav = $state(false),
 		dark = $state(false);
 	onMount(() => {
+		shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K';
 		dark = document.documentElement.dataset.theme === 'dark';
 	});
 	function switchTheme() {
@@ -33,22 +37,37 @@
 		}
 	}
 	function keydown(e: KeyboardEvent) {
-		if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-			e.preventDefault();
-			search = !search;
-		}
+		if (
+			!(e.metaKey || e.ctrlKey) ||
+			e.key.toLowerCase() !== 'k' ||
+			e.defaultPrevented ||
+			e.repeat ||
+			e.isComposing ||
+			nav ||
+			(!search && document.querySelector('[role="dialog"],[role="alertdialog"]'))
+		)
+			return;
+		e.preventDefault();
+		search = !search;
 	}
 </script>
 
 <svelte:window onkeydown={keydown} />
 <a class="skip" href="#main">Skip to content</a>
-<header class="topbar">
+<header class={['topbar', { home }]}>
 	<div class="bar-inner">
 		<button class="square mobile" aria-label="Open navigation" onclick={() => (nav = true)}>
 			<Menu size={21} />
 		</button>
 		<a class="brand" href="/"><img src="/axiom.svg" width="34" height="32" alt="" />Axiom UI</a>
-		<span class="version">v0.1.0</span>
+		{#if home}
+			<nav class="primary" aria-label="Main navigation">
+				<a href="/components">Components</a>
+				<a href="/guides">Guides</a>
+				<a href="/guides/theming">Theming</a>
+				<a href="/guides/accessibility">Accessibility</a>
+			</nav>
+		{:else}<span class="version">v0.1.0</span>{/if}
 		<div class="bar-actions">
 			<button
 				class="quick"
@@ -56,7 +75,10 @@
 				aria-keyshortcuts="Control+k Meta+k"
 				onclick={() => (search = true)}
 			>
-				<Search size={16} /><span>Quick search</span><kbd aria-hidden="true"></kbd>
+				<Search size={16} /><span>Quick search</span><kbd
+					aria-hidden="true"
+					data-shortcut={shortcut}
+				></kbd>
 			</button>
 			<div class="divider"></div>
 			<a
@@ -75,15 +97,17 @@
 			<button class="square" aria-label={dark ? 'Light theme' : 'Dark theme'} onclick={switchTheme}>
 				{#if dark}<Moon size={20} />{:else}<Sun size={20} />{/if}
 			</button>
-			<a class="start" href="/guides/installation">Get started <ArrowUpRight size={15} /></a>
+			{#if !home}<a class="start" href="/guides/installation">
+					Get started <ArrowUpRight size={15} />
+				</a>{/if}
 		</div>
 	</div>
 </header>
-<div class="shell">
-	<aside><Sidebar /></aside>
-	<main id="main">{@render children()}</main>
+<div class={{ shell: !home }}>
+	{#if !home}<aside><Sidebar /></aside>{/if}
+	<main id="main" tabindex="-1" class={{ landing: home }}>{@render children()}</main>
 </div>
-<Drawer title="Axiom UI" bind:open={nav} side="start" contentProps={{ style: 'width:19rem' }}>
+<Drawer title="Axiom UI" bind:open={nav} side="start" size="19rem">
 	<Sidebar onNavigate={() => (nav = false)} />
 </Drawer>
 <Dialog.Root bind:open={search}>

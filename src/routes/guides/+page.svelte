@@ -8,7 +8,7 @@
 	<div class="trail">Get started</div>
 	<h1>Introduction</h1>
 	<p class="lede">
-		Axiom UI is a typed component library for Svelte 5. Browse <a href="/">
+		Axiom UI is a typed component library for Svelte 5. Browse <a href="/components">
 			{catalog.length} examples
 		</a> to try the APIs and copy the source.
 	</p>
@@ -27,6 +27,18 @@
 		Compound components like <a href="/components/dialog">Dialog</a> let you own the markup while
 		Bits UI handles interactions. The <code>child</code> snippet passes through behavior and accessibility
 		attributes. Spread the entire props object onto one compatible element.
+	</p>
+	<h2>Choose a list control</h2>
+	<p>
+		Use <a href="/components/native-select">Native Select</a> for platform behavior,
+		<a href="/components/select">Select</a>
+		to customize each row, <a href="/components/combobox">Combobox</a> for text search, or
+		<a href="/components/multi-select">Multi Select</a> for removable choices.
+	</p>
+	<p>
+		Try the 10,000-item examples. Pass <code>virtual</code> for fixed-height options. Set
+		<code>{'virtual={{ rowHeight: 48, height: 288, overscan: 3 }}'}</code> to show six rows with a buffer
+		for scrolling. Leave it off when labels need to wrap. Filtering still scans the full array.
 	</p>
 	<h2>Plan for growth</h2>
 	<p>

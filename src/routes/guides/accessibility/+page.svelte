@@ -23,6 +23,16 @@
 		Use real buttons for actions and real links for destinations. Keep interactive controls out of
 		tooltips.
 	</p>
+	<h2>Long lists</h2>
+	<p>
+		In a virtual select, focus stays on the control. Use Page Up or Page Down to move through
+		options and Escape to cancel. For editable comboboxes, Home and End move the text cursor. Check
+		option names, positions and selection announcements with your target screen reader. A read-only <a
+			href="/components/virtual-list"
+		>
+			Virtual List
+		</a> also needs a paginated alternative when users must search, print or read every row.
+	</p>
 	<h2>Before shipping</h2>
 	<p>
 		Test your colors in both modes, forced colors, reduced motion, text zoom, RTL layouts and narrow

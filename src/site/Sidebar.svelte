@@ -25,7 +25,11 @@
 			<entry.icon />{entry.label}
 		</a>{/each}
 	<h2>Components</h2>
-	<a href="/" onclick={onNavigate} aria-current={page.url.pathname === '/' ? 'page' : undefined}>
+	<a
+		href="/components"
+		onclick={onNavigate}
+		aria-current={page.url.pathname === '/components' ? 'page' : undefined}
+	>
 		<LayoutGrid />All components
 	</a>
 	{#each alphabetical as entry (entry.slug)}

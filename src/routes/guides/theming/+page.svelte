@@ -63,6 +63,18 @@
 		theme, place both attributes on the same ancestor. Portals inherit from their destination. Set tokens
 		on the document root or use a portal target inside your theme.
 	</p>
+	<h2>Control contrast and spacing</h2>
+	<p>
+		Use <code>--ax-control-border</code> for form edges, <code>--ax-focus</code> for focus
+		indicators and <code>--ax-track</code> for sliders and switches. Check each against adjacent
+		colors in both themes. Keep decorative separators on <code>--ax-line</code>.
+	</p>
+	<p>
+		Set <code>--ax-calendar-day</code> for the day size and <code>--ax-sidebar-width</code> or
+		<code>--ax-sidebar-rail</code>
+		for expanded and compact navigation. Drawer accepts a <code>size</code> prop and inherits
+		<code>--ax-drawer-size</code> at its portal.
+	</p>
 	<h2>Bring your own styles</h2>
 	<p>
 		The full theme uses the <code>axiom</code> cascade layer. Unlayered application CSS can override

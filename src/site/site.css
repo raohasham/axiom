@@ -12,6 +12,7 @@ html {
 	--tint: #ecf2ff;
 	--dot: #dee3ed;
 	--bar: 70px;
+	scroll-padding-top: calc(var(--bar) + 0.75rem);
 	--side: 249px;
 	--gutter: clamp(30px, 4vw, 68px);
 	color: var(--ink);
@@ -61,7 +62,7 @@ svg {
 	stroke-width: 1.8;
 }
 :where(button, a, select, input):focus-visible {
-	outline: 2px solid var(--blue);
+	outline: 2px solid var(--ax-focus);
 	outline-offset: 3px;
 }
 .sr-only,
@@ -179,9 +180,6 @@ pre {
 	min-width: 232px;
 	height: 35px;
 	color: var(--muted);
-}
-.quick kbd::before {
-	content: '⌘ K';
 }
 .quick kbd {
 	font-size: 11px;
@@ -987,4 +985,60 @@ h1 {
 		padding: 8px;
 		font-size: 13px;
 	}
+}
+main.landing {
+	padding: 0;
+}
+main:focus {
+	outline: none;
+}
+.home .bar-inner {
+	max-width: 1300px;
+}
+.primary {
+	display: flex;
+	align-items: center;
+	gap: clamp(18px, 2.1vw, 32px);
+	margin-inline-start: clamp(14px, 2.4vw, 38px);
+}
+.primary a {
+	color: var(--muted);
+	font-weight: 510;
+	text-decoration: none;
+	padding-block: 8px;
+}
+.primary a:hover {
+	color: var(--blue);
+}
+@media (min-width: 836px) and (max-width: 1020px) {
+	.home .quick {
+		min-width: 35px;
+		justify-content: center;
+		border: none;
+		padding: 0;
+	}
+	.home .quick span,
+	.home .quick kbd {
+		display: none;
+	}
+}
+@media (max-width: 835px) {
+	.primary {
+		display: none;
+	}
+}
+[data-component='sidebar'] .sample-inner {
+	transform: scale(0.65);
+}
+[data-demo='calendar'] > [data-ax='stack'] {
+	max-width: 100%;
+}
+.demo[data-demo='tag-input'] form {
+	max-width: 100%;
+}
+.demo[data-demo='tag-input'] [data-ax='field'] {
+	width: min(100%, 21rem);
+}
+.quick kbd::before {
+	content: attr(data-shortcut);
 }

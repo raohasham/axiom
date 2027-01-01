@@ -1,0 +1,31 @@
+import { test, expect } from '@playwright/test';
+
+test('showcase is interactive and the sample form stays local', async ({ page }) => {
+	await page.goto('/');
+	await page.keyboard.press('Tab');
+	await page.keyboard.press('Enter');
+	await expect(page.locator('main')).toBeFocused();
+	await page.getByLabel('Revenue period').click();
+	await page.getByRole('option', { name: 'Last 7 days' }).click();
+	await expect(page.locator('.revenue')).toContainText('$12,480');
+	await page.getByRole('button', { name: 'Add', exact: true }).click();
+	const dialog = page.getByRole('dialog');
+	await dialog.getByRole('textbox').fill('sofia@example.com');
+	await expect(dialog.getByRole('alert')).toContainText('already');
+	await dialog.getByRole('textbox').fill('alex@example.com');
+	await dialog.getByRole('button', { name: 'Add member' }).click();
+	await expect(page.getByLabel('Role for alex')).toHaveText('Viewer');
+	await page.getByRole('button', { name: 'Violet' }).click();
+	await expect(page.locator('.showcase')).toHaveCSS('--ax-accent', '#7140df');
+	await page.getByRole('button', { name: 'Reset preview theme' }).click();
+	await expect(page.locator('.showcase')).toHaveCSS('--ax-accent', '#2855ed');
+	const storage = page.getByRole('button', { name: 'Manage storage' });
+	await storage.click();
+	await expect(dialog).toHaveCSS('width', '368px');
+	await dialog.getByRole('button', { name: 'Clear sample cache' }).click();
+	await page.keyboard.press('Escape');
+	await expect(storage).toBeFocused();
+	await expect(page.getByRole('progressbar')).toHaveAttribute('value', '56');
+	await page.getByRole('link', { name: 'Browse components' }).click();
+	await expect(page.getByLabel('Filter components')).toBeVisible();
+});

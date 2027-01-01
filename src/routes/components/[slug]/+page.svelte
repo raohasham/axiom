@@ -19,7 +19,9 @@
 	<title>{entry.title} · Axiom UI</title><meta name="description" content={entry.summary} />
 </svelte:head>
 <article class="docs">
-	<div class="trail"><a href="/">Components</a><ChevronRight size={14} />{entry.category}</div>
+	<div class="trail">
+		<a href="/components">Components</a><ChevronRight size={14} />{entry.category}
+	</div>
 	<h1>{entry.title}</h1>
 	<p class="lede">{entry.summary}</p>
 	<div class="section-head">
