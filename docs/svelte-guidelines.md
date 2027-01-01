@@ -35,6 +35,14 @@ Prefer native form controls and validation when suitable. For widgets with custo
 - Follow [SvelteKit packaging](https://svelte.dev/docs/kit/packaging) and [performance](https://svelte.dev/docs/kit/performance). Version 4 emits distinct dist/src and dist/types trees. Keep every export mapped to its declaration and implementation. Test the actual npm tarball.
 - Avoid experimental compiler features in consumer-facing files. Treat removed properties, changed defaults, altered bindings, CSS hooks and minimum versions as API changes.
 
+## Keyboard navigation in collections
+
+- When options can unmount, calculate navigation from the complete ordered data. Keep selection, the keyboard cursor and the scroll offset distinct. A highlighted option may be unselected. A selected option may be outside the viewport.
+- Follow the [combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) and [listbox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/). When focus stays on a control, its active descendant must resolve to a mounted option in the controlled list. Expose each virtual option's position and the filtered collection size.
+- A [writable derived value](https://svelte.dev/docs/svelte/$derived#Overriding-derived-values) can hold a transient cursor until its backing collection changes. Use a DOM effect for external scrolling. Exclude pointer-only highlight changes from scrolling dependencies. Test with a stationary mouse during keyboard scrolling.
+- Keep editable text operations available, handle composition and cancellation, and provide a way to clear a search. Cover empty, disabled, filtered, replaced and reordered data. Check selection after submitting a form.
+- Keep descriptive, unique page titles and test focus when following a link or closing a portal. Consult [SvelteKit accessibility](https://svelte.dev/docs/kit/accessibility) for route announcements and focus management.
+
 ## Definition of done
 
 Add the implementation or compound export, optional styles, a runnable src/examples file and a catalog entry with a description, key properties and interaction notes. Add a regression test for expected behavior. Run `npm run verify` from a clean install. Inspect the catalog in both themes and check keyboard-only operation. Record caveats and next priorities in ROADMAP.md.
