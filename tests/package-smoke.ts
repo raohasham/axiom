@@ -67,9 +67,10 @@ try {
 	file(
 		'App.svelte',
 		`<script lang="ts">
- import {Field,Input,DataTable,Select,type Column} from '@raohasham/axiom-ui';
+ import {Field,Input,DataTable,Select,Sidebar,Combobox,MultiSelect,type VirtualOptions,type Column} from '@raohasham/axiom-ui';
  import {Tabs} from '@raohasham/axiom-ui/primitives';
  import Button from '@raohasham/axiom-ui/components/Button.svelte';
+ const virtual:VirtualOptions={rowHeight:48,height:200};
  const choices=[{value:'yes',label:'Yes',id:1}] as const;
  let value=$state('Alex');
  const rows=[{id:'first',name:'Rao'}];
@@ -78,7 +79,10 @@ try {
  <Button variant="primary" onclick={()=>value='Saved'}>{value}</Button>
  <Field label="Name">{#snippet children(props)}<Input {...props} bind:value name="name"/>{/snippet}</Field>
  <DataTable {rows} {columns} rowKey={item=>item.id} caption="People"/>
- <Select label="Choice" items={choices}>{#snippet option(item)}{item.id.toFixed(0)}{/snippet}</Select>
+ <Sidebar items={[{href:'/',label:'Home'}]} label="Workspace"/>
+ <MultiSelect items={choices} virtual label="Choices">{#snippet chip(item)}{item.id.toFixed(0)}{/snippet}</MultiSelect>
+ <Combobox items={choices} {virtual} label="Search"/>
+ <Select label="Choice" items={choices} virtual>{#snippet option(item)}{item.id.toFixed(0)}{/snippet}</Select>
  <Tabs.Root value="one"><Tabs.List aria-label="Views"><Tabs.Trigger value="one">One</Tabs.Trigger></Tabs.List><Tabs.Content value="one">Details</Tabs.Content></Tabs.Root>`
 	);
 	file(
@@ -97,7 +101,15 @@ try {
 	run('npm', ['exec', '--', 'vite', 'build']);
 	run('npm', ['exec', '--', 'vite', 'build', '--ssr', 'server.ts', '--outDir', 'server']);
 	const { html } = await import(pathToFileURL(join(cwd, 'server/server.js')).href);
-	for (const content of ['Alex', 'Rao', 'Details', 'name="name"'])
+	for (const content of [
+		'Alex',
+		'Rao',
+		'Details',
+		'name="name"',
+		'aria-label="Workspace"',
+		'aria-label="Choices"',
+		'aria-label="Search"'
+	])
 		assert.ok(html.includes(content), content);
 	console.log('Consumer type checking, client build and server rendering passed.');
 } finally {

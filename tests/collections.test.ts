@@ -45,3 +45,31 @@ test('sorting is stable, immutable, supports both directions and preserves ident
 		['a', 'b', 'c']
 	);
 });
+
+import { matchOption, moveOption, optionWindow } from '../src/lib/internal/virtual.ts';
+
+test('virtual keyboard navigation follows data order and skips unavailable items', () => {
+	const items = ['Apple', 'Apricot', 'Banana', 'Blueberry'].map((label, i) => ({
+		value: String(i),
+		label,
+		disabled: i === 1
+	}));
+	assert.equal(moveOption(items, 0, 1, false), 2);
+	assert.equal(moveOption(items, 0, 1, false, 100), 3);
+	assert.equal(moveOption(items, 0, -1, true), 3);
+	assert.equal(moveOption(items, 2, -1, false), 0);
+	assert.equal(moveOption(items, 3, 1, true), 0);
+	assert.equal(moveOption([], 0, -1, false), -1);
+	const disabled = items.map((item) => ({ ...item, disabled: true }));
+	assert.equal(moveOption(disabled, -1, 1, false), -1);
+	assert.equal(moveOption(disabled, disabled.length, -1, false), -1);
+	assert.equal(matchOption(items, 2, 'B'), 3);
+	assert.equal(matchOption(items, 3, 'ap'), 0);
+	assert.equal(matchOption(items, 0, 'apr'), -1);
+});
+test('render the active option once, in order, even after a manual scroll', () => {
+	assert.deepEqual(optionWindow(3, 6, 1), [1, 3, 4, 5]);
+	assert.deepEqual(optionWindow(3, 6, 4), [3, 4, 5]);
+	assert.deepEqual(optionWindow(3, 6, 999), [3, 4, 5, 999]);
+	assert.deepEqual(optionWindow(0, 0, -1), []);
+});

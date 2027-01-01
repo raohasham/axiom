@@ -37,19 +37,41 @@ export type Column<T> = {
 	align?: 'start' | 'end' | 'center';
 };
 
-export type SelectProps<T extends Option = Option> = Omit<
-	Extract<Select.RootProps, { type: 'single' }>,
-	'type' | 'children' | 'items'
-> & {
+/** Fixed option dimensions in CSS pixels. Set virtual to true for the defaults. */
+export type VirtualOptions = {
+	rowHeight?: number;
+	height?: number;
+	overscan?: number;
+};
+
+export type SelectParts<T extends Option> = {
 	items: readonly T[];
 	label: string;
 	placeholder?: string;
 	triggerProps?: Select.TriggerProps;
+	empty?: string;
 	contentProps?: Select.ContentProps;
 	portalProps?: Select.PortalProps;
+	virtual?: boolean | VirtualOptions;
 	option?: Snippet<[T, boolean]>;
 	ref?: HTMLButtonElement | null;
 };
+
+export type SelectProps<T extends Option = Option> = Omit<
+	Extract<Select.RootProps, { type: 'single' }>,
+	'type' | 'children' | 'items'
+> &
+	SelectParts<T> & { selected?: Snippet<[T]> };
+
+export type MultiSelectProps<T extends Option = Option> = Omit<
+	Extract<Select.RootProps, { type: 'multiple' }>,
+	'type' | 'children' | 'items' | 'allowDeselect'
+> &
+	SelectParts<T> & {
+		summary?: (values: readonly string[]) => string;
+		removeLabel?: (label: string) => string;
+		chip?: Snippet<[T]>;
+	};
 
 export type ComboboxProps<T extends Option = Option> = Omit<
 	Extract<Combobox.RootProps, { type: 'single' }>,
@@ -61,6 +83,7 @@ export type ComboboxProps<T extends Option = Option> = Omit<
 	inputProps?: Omit<Combobox.InputProps, 'child' | 'defaultValue' | 'ref'>;
 	contentProps?: Combobox.ContentProps;
 	portalProps?: Combobox.PortalProps;
+	virtual?: boolean | VirtualOptions;
 	option?: Snippet<[T, boolean]>;
 	empty?: string;
 	filter?: (item: T, query: string) => boolean;

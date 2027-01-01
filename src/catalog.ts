@@ -59,6 +59,7 @@ import Wrench from '@lucide/svelte/icons/wrench';
 import MessageCircle from '@lucide/svelte/icons/message-circle';
 import ListOrdered from '@lucide/svelte/icons/list-ordered';
 import EyeOff from '@lucide/svelte/icons/eye-off';
+import ListChecks from '@lucide/svelte/icons/list-checks';
 import PanelLeft from '@lucide/svelte/icons/panel-left';
 export const catalog = [
 	{
@@ -186,7 +187,7 @@ export const catalog = [
 		slug: 'select',
 		category: 'Forms',
 		summary: 'Pick a value from a list with keyboard navigation and typeahead.',
-		tip: 'Option snippets retain your custom item fields. Use unique values, pass name for form submission and set portalProps.to for scoped themes. For custom groups or multiple selection use Select from the primitives entry point.',
+		tip: 'Enable virtual for fixed rows in long lists. The defaults are 40px per row, a 240px viewport and three extra rows on each side. Option snippets retain your custom item fields. Use unique values, pass name for form submission and set portalProps.to for scoped themes. For multiple values use MultiSelect.',
 		icon: ChevronsUpDown,
 		api: [
 			['items', 'readonly T[] where T extends Option', 'required'],
@@ -194,6 +195,9 @@ export const catalog = [
 			['bind:value', 'string', 'empty'],
 			['bind:open', 'boolean', 'false'],
 			['option', 'Snippet of item and selected', 'optional'],
+			['selected', 'Snippet of current item', 'optional'],
+			['virtual', 'boolean or { height, rowHeight, overscan }', 'false'],
+			['empty', 'string', 'No results'],
 			['triggerProps / contentProps / portalProps', 'part props', 'optional']
 		]
 	},
@@ -352,13 +356,15 @@ export const catalog = [
 		slug: 'combobox',
 		category: 'Forms',
 		summary: 'Search a set of labeled options and pick a single value.',
-		tip: 'Start typing to filter. Enter selects, Escape closes and clears the filter. Use the primitive for asynchronous or multi-select results.',
+		tip: 'Start typing to filter. Enter selects, Escape closes and clears the filter. Set virtual to true for fixed 40px rows or specify your own rowHeight, height and overscan. Home and End move the text cursor. Filtering still searches every record.',
 		icon: ListFilter,
 		api: [
 			['items', 'readonly T[] where T extends Option', 'required'],
 			['label', 'string', 'required'],
 			['bind:value', 'string', 'empty'],
 			['filter', '(item, query) => boolean', 'substring'],
+			['option', 'Snippet of item and selected', 'optional'],
+			['virtual', 'boolean or { height, rowHeight, overscan }', 'false'],
 			['empty', 'string', 'No results'],
 			['inputProps / contentProps / portalProps', 'part props', 'optional']
 		]
@@ -701,6 +707,26 @@ export const catalog = [
 			['Root.value', 'number', '0'],
 			['Root.min / max', 'number', '0 / 100'],
 			['Root.aria-label', 'string', 'recommended']
+		]
+	},
+	{
+		name: 'MultiSelect',
+		title: 'Multi Select',
+		slug: 'multi-select',
+		category: 'Forms',
+		summary: 'Choose several options and remove individual selections.',
+		tip: 'Use Space or Enter to toggle the highlighted option. Escape closes the list. Give each item a stable value and read repeated fields with FormData.getAll. Use virtual for long fixed-height lists.',
+		icon: ListChecks,
+		api: [
+			['items', 'readonly T[] where T extends Option', 'required'],
+			['label', 'string', 'required'],
+			['bind:value', 'string[]', 'empty'],
+			['bind:open', 'boolean', 'false'],
+			['name', 'string', 'optional'],
+			['option / chip', 'typed item snippets', 'optional'],
+			['summary / removeLabel', 'text formatters', 'English'],
+			['virtual', 'boolean or { height, rowHeight, overscan }', 'false'],
+			['triggerProps / contentProps / portalProps', 'part props', 'optional']
 		]
 	},
 	{

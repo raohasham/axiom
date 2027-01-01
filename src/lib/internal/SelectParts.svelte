@@ -1,0 +1,86 @@
+<script lang="ts" generics="T extends Option">
+	import { Select } from 'bits-ui';
+	import type { Snippet } from 'svelte';
+	import type { Option, SelectParts } from '../types.js';
+	import VirtualOptions from './VirtualOptions.svelte';
+	let {
+		ref = $bindable(null),
+		open,
+		value,
+		items,
+		label,
+		empty = 'No results',
+		triggerProps,
+		contentProps,
+		portalProps,
+		virtual,
+		option,
+		choose,
+		loop,
+		center,
+		children
+	}: SelectParts<T> & {
+		open: boolean;
+		value: string | string[];
+		choose: (value: string) => void;
+		loop?: boolean;
+		center?: boolean;
+		children: Snippet;
+	} = $props();
+	let windowed = $state<ReturnType<typeof VirtualOptions<T>>>();
+</script>
+
+<Select.Trigger
+	{...triggerProps}
+	bind:ref
+	aria-label={label}
+	data-ax="select"
+	onkeydown={(event) => {
+		triggerProps?.onkeydown?.(event);
+		if (virtual && open) windowed?.keydown(event);
+	}}
+>
+	{#snippet child({ props })}
+		{const trigger = $derived({
+			...props,
+			'aria-activedescendant': virtual
+				? open
+					? windowed?.activeId()
+					: undefined
+				: (props['aria-activedescendant'] as string | undefined)
+		})}
+		{#if triggerProps?.child}
+			{@render triggerProps.child({ props: trigger })}
+		{:else}
+			<button {...trigger}>
+				{@render children()}<span data-ax="chevron"></span>
+			</button>
+		{/if}
+	{/snippet}
+</Select.Trigger>
+<Select.Portal {...portalProps}>
+	<Select.Content aria-label={label} sideOffset={5} {...contentProps} data-ax="options">
+		{#if virtual}
+			<VirtualOptions
+				bind:this={windowed}
+				{items}
+				{value}
+				{virtual}
+				{option}
+				{choose}
+				{empty}
+				{loop}
+				{center}
+			/>
+		{:else}<Select.Viewport>
+				{#each items as item (item.value)}
+					<Select.Item value={item.value} label={item.label} disabled={item.disabled}>
+						{#if option}{@render option(
+								item,
+								typeof value === 'string' ? item.value === value : value.includes(item.value)
+							)}{:else}{item.label}{/if}
+					</Select.Item>
+				{:else}<div role="status">{empty}</div>{/each}
+			</Select.Viewport>{/if}
+	</Select.Content>
+</Select.Portal>

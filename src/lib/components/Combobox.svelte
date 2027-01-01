@@ -1,5 +1,6 @@
 <script lang="ts" generics="T extends Option">
 	import { Combobox } from 'bits-ui';
+	import VirtualOptions from '../internal/VirtualOptions.svelte';
 
 	import type { Option, ComboboxProps } from '../types.js';
 
@@ -14,6 +15,7 @@
 		inputProps,
 		contentProps,
 		portalProps,
+		virtual = false,
 		option,
 		filter,
 		onOpenChange,
@@ -34,6 +36,18 @@
 	let current = $derived(items.find((item) => item.value === value)?.label ?? '');
 	// The editable search is transient. Escape must restore the submitted option's label.
 	let display = $derived(open ? (query ?? current) : current);
+	let windowed = $state<ReturnType<typeof VirtualOptions<T>>>();
+	function choose(next: string) {
+		if (rest.disabled) return;
+		if (next !== value || rest.allowDeselect) {
+			value = next === value ? '' : next;
+			rest.onValueChange?.(value);
+		}
+		open = false;
+		query = undefined;
+		onOpenChange?.(false);
+		ref?.focus({ preventScroll: true });
+	}
 </script>
 
 <Combobox.Root
@@ -54,6 +68,10 @@
 		aria-label={label}
 		{placeholder}
 		data-ax="input"
+		onkeydown={(event) => {
+			inputProps?.onkeydown?.(event);
+			if (virtual && open) windowed?.keydown(event);
+		}}
 		oninput={(e) => {
 			inputProps?.oninput?.(e);
 			if (e.defaultPrevented || rest.disabled) return;
@@ -66,20 +84,42 @@
 		}}
 	>
 		{#snippet child({ props })}
-			<input {...props} value={display} />
+			<input
+				{...props}
+				value={display}
+				aria-activedescendant={virtual
+					? open
+						? windowed?.activeId()
+						: undefined
+					: (props['aria-activedescendant'] as string | undefined)}
+			/>
 		{/snippet}
 	</Combobox.Input>
 	<Combobox.Portal {...portalProps}>
-		<Combobox.Content sideOffset={5} {...contentProps} data-ax="options">
-			<Combobox.Viewport>
-				{#each matches as item (item.value)}
-					<Combobox.Item value={item.value} label={item.label} disabled={item.disabled}>
-						{#if option}{@render option(item, item.value === value)}{:else}{item.label}{/if}
-					</Combobox.Item>
-				{:else}
-					<div role="status">{empty}</div>
-				{/each}
-			</Combobox.Viewport>
+		<Combobox.Content aria-label={label} sideOffset={5} {...contentProps} data-ax="options">
+			{#if virtual}
+				<VirtualOptions
+					bind:this={windowed}
+					items={matches}
+					editable
+					filtering={query !== undefined}
+					{value}
+					{virtual}
+					{option}
+					{choose}
+					{empty}
+					loop={rest.loop}
+					center={rest.scrollAlignment === 'center'}
+				/>
+			{:else}<Combobox.Viewport>
+					{#each matches as item (item.value)}
+						<Combobox.Item value={item.value} label={item.label} disabled={item.disabled}>
+							{#if option}{@render option(item, item.value === value)}{:else}{item.label}{/if}
+						</Combobox.Item>
+					{:else}
+						<div role="status">{empty}</div>
+					{/each}
+				</Combobox.Viewport>{/if}
 		</Combobox.Content>
 	</Combobox.Portal>
 </Combobox.Root>
