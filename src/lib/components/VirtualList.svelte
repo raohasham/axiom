@@ -21,6 +21,7 @@
 		label,
 		rowHeight,
 		height,
+		tabindex = 0,
 		overscan = 4,
 		children,
 		onscroll,
@@ -31,10 +32,12 @@
 	let visible = $derived(items.slice(range.start, range.end));
 </script>
 
+<!-- svelte-ignore a11y_no_noninteractive_tabindex (The scrolling region must be reachable without a pointer.) -->
 <div
 	{...rest}
 	bind:this={ref}
 	role="region"
+	{tabindex}
 	aria-label={label}
 	data-ax="virtual-list"
 	style:overflow="auto"

@@ -11,7 +11,11 @@
 		onclick={() => (zoom -= 10)}
 	>
 		−
-	</Button><Button variant="outline" aria-label="Reset zoom" onclick={() => (zoom = 100)}>
+	</Button><Button
+		variant="outline"
+		aria-label={zoom + '% · Reset zoom'}
+		onclick={() => (zoom = 100)}
+	>
 		{zoom}%
 	</Button><Button variant="outline" aria-label="Zoom in" onclick={() => (zoom += 10)}>+</Button>
 </ButtonGroup>

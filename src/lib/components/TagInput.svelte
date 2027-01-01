@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
+	import VisuallyHidden from './VisuallyHidden.svelte';
 	import type { ElementProps } from '../types.js';
 	let {
 		ref = $bindable(null),
@@ -10,6 +12,8 @@
 		limit = Infinity,
 		onValueChange,
 		onkeydown,
+		requiredMessage = 'Add at least one tag with Enter or comma.',
+		announce = (tag, action) => (action === 'add' ? tag + ' added' : tag + ' removed'),
 		removeLabel = (tag) => 'Remove ' + tag,
 		...rest
 	}: ElementProps<
@@ -19,24 +23,52 @@
 			value?: string[];
 			name?: string;
 			limit?: number;
+			requiredMessage?: string;
+			announce?: (tag: string, action: 'add' | 'remove') => string;
 			removeLabel?: (tag: string) => string;
 			onValueChange?: (tags: string[]) => void;
 			type?: never;
 		}
 	> = $props();
 	let draft = $state('');
+	let status = $state('');
+	const initial = untrack(() => [...value]);
+
+	// Only committed tags are successful controls. A nonempty draft alone cannot satisfy required.
+	$effect(() => {
+		ref?.setCustomValidity(required && !value.length ? requiredMessage : '');
+	});
+	function resetWithForm(node: HTMLInputElement) {
+		// The form attribute can change independently of the input.
+		const root = node.getRootNode();
+		function reset(event: Event) {
+			if (event.target !== node.form) return;
+			queueMicrotask(() => {
+				if (event.defaultPrevented || !node.isConnected || node.form !== event.target) return;
+				draft = '';
+				status = '';
+				update([...initial]);
+			});
+		}
+		root.addEventListener('reset', reset, true);
+		return () => root.removeEventListener('reset', reset, true);
+	}
 	function update(tags: string[]) {
 		value = tags;
 		onValueChange?.(tags);
 	}
 	function remove(tag: string) {
 		update(value.filter((item) => item !== tag));
+		status = announce(tag, 'remove');
 		ref?.focus();
 	}
 	function add() {
 		const tag = draft.trim();
 		if (!tag || value.length >= limit) return;
-		if (!value.includes(tag)) update([...value, tag]);
+		if (!value.includes(tag)) {
+			update([...value, tag]);
+			status = announce(tag, 'add');
+		}
 		draft = '';
 	}
 </script>
@@ -57,6 +89,7 @@
 	{/each}
 	<input
 		{...rest}
+		{@attach resetWithForm}
 		bind:this={ref}
 		bind:value={draft}
 		aria-label={label}
@@ -65,7 +98,13 @@
 		readonly={rest.readonly || value.length >= limit}
 		onkeydown={(event) => {
 			onkeydown?.(event);
-			if (event.isComposing || event.defaultPrevented || rest.readonly) return;
+			if (
+				event.isComposing ||
+				event.defaultPrevented ||
+				rest.readonly ||
+				event.currentTarget.matches(':disabled')
+			)
+				return;
 			if (event.key === 'Enter' || event.key === ',') {
 				event.preventDefault();
 				add();
@@ -73,4 +112,5 @@
 				remove(value[value.length - 1]);
 		}}
 	/>
+	<VisuallyHidden role="status">{status}</VisuallyHidden>
 </div>
