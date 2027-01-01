@@ -576,8 +576,11 @@ h1 {
 .searchbox [data-command-input] {
 	border: 0;
 	font-size: 16px;
-	outline: none;
 	color: var(--ink);
+}
+.finder :is([data-command-input], [data-command-list]):focus-visible {
+	outline: 2px solid var(--ax-focus);
+	outline-offset: -3px;
 }
 .finder [data-command-list] {
 	border-top: 1px solid var(--stroke);

@@ -1,5 +1,6 @@
 <script lang="ts" generics="T extends Option">
 	import { Select } from 'bits-ui';
+	import VisuallyHidden from '../components/VisuallyHidden.svelte';
 	import type { Snippet } from 'svelte';
 	import type { Option, SelectParts } from '../types.js';
 	import VirtualOptions from './VirtualOptions.svelte';
@@ -58,6 +59,7 @@
 		{/if}
 	{/snippet}
 </Select.Trigger>
+<VisuallyHidden role="status">{open && !items.length ? empty : ''}</VisuallyHidden>
 <Select.Portal {...portalProps}>
 	<Select.Content aria-label={label} sideOffset={5} {...contentProps} data-ax="options">
 		{#if virtual}
@@ -80,7 +82,7 @@
 								typeof value === 'string' ? item.value === value : value.includes(item.value)
 							)}{:else}{item.label}{/if}
 					</Select.Item>
-				{:else}<div role="status">{empty}</div>{/each}
+				{:else}<div role="option" aria-disabled="true" aria-selected="false">{empty}</div>{/each}
 			</Select.Viewport>{/if}
 	</Select.Content>
 </Select.Portal>

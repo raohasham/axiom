@@ -23,10 +23,10 @@
 			</DatePicker.Trigger>
 		</Stack>
 	</Stack><DatePicker.Portal>
-		<DatePicker.Content sideOffset={6}>
+		<DatePicker.Content aria-label="Choose due date" sideOffset={6}>
 			<DatePicker.Calendar>
 				{#snippet children({ months, weekdays })}
-					<DatePicker.Header>
+					<DatePicker.Header role="presentation">
 						<DatePicker.PrevButton>‹</DatePicker.PrevButton><DatePicker.Heading
 						/><DatePicker.NextButton>›</DatePicker.NextButton>
 					</DatePicker.Header>

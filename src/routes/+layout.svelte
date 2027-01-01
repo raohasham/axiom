@@ -126,7 +126,7 @@
 						<X size={17} />
 					</Dialog.Close>
 				</div>
-				<Command.List>
+				<Command.List tabindex={0} aria-label="Component results">
 					<Command.Viewport>
 						<Command.Empty>No components found</Command.Empty>
 						{#each alphabetical as entry (entry.slug)}

@@ -30,10 +30,10 @@
 			</DateRangePicker.Trigger>
 		</Stack>
 	</Stack><Portal>
-		<DateRangePicker.Content sideOffset={6}>
+		<DateRangePicker.Content aria-label="Choose stay dates" sideOffset={6}>
 			<DateRangePicker.Calendar>
 				{#snippet children({ months, weekdays })}
-					<DateRangePicker.Header>
+					<DateRangePicker.Header role="presentation">
 						<DateRangePicker.PrevButton>‹</DateRangePicker.PrevButton><DateRangePicker.Heading
 						/><DateRangePicker.NextButton>›</DateRangePicker.NextButton>
 					</DateRangePicker.Header>

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 test('tag validation requires submitted tags and respects IME, cancellation and form resets', async ({
 	page
@@ -48,4 +49,60 @@ test('reduced motion, forced colors and keyboard scrolling', async ({ page, brow
 	if (browserName === 'chromium') await expect(toggle).toHaveCSS('appearance', 'auto');
 	await toggle.press('Space');
 	await expect(toggle).not.toBeChecked();
+});
+
+test('date picker dialogs are named and search results work with the keyboard', async ({
+	page
+}) => {
+	for (const [slug, label] of [
+		['date-picker', 'Choose due date'],
+		['date-range-picker', 'Choose stay dates']
+	]) {
+		await page.goto('/components/' + slug);
+		const trigger = page.getByRole('button', { name: 'Open calendar' });
+		await trigger.press('Enter');
+		await expect(page.getByRole('dialog', { name: label })).toBeVisible();
+		await page.keyboard.press('Escape');
+		await expect(trigger).toBeFocused();
+	}
+	await page.goto('/');
+	const quick = page.getByRole('button', { name: 'Quick search' });
+	await quick.press('Enter');
+	const dialog = page.getByRole('dialog');
+	const list = dialog.getByRole('listbox');
+	await expect(list).toHaveAttribute('tabindex', '0');
+	await list.press('ArrowDown');
+	await expect(dialog.getByRole('option', { selected: true })).toHaveCount(1);
+	await page.keyboard.press('Escape');
+	await expect(quick).toBeFocused();
+});
+
+test('quick search, pickers and empty comboboxes pass open-state WCAG checks', async ({
+	page,
+	browserName
+}) => {
+	test.skip(browserName !== 'chromium', 'Axe runs once in Chromium');
+	test.setTimeout(120000);
+	for (const slug of ['date-picker', 'date-range-picker', 'combobox', 'quick']) {
+		await page.goto(slug === 'quick' ? '/' : '/components/' + slug);
+		if (slug === 'quick') await page.getByLabel('Quick search').click();
+		else if (slug === 'combobox') {
+			await page.getByRole('combobox').fill('unmatched');
+			await expect(page.getByRole('status')).toHaveText('No results');
+			await expect(page.getByRole('option', { name: 'No results' })).toHaveAttribute(
+				'aria-disabled',
+				'true'
+			);
+		} else await page.getByLabel('Open calendar').click();
+		if (slug !== 'combobox') await expect(page.getByRole('dialog')).toBeVisible();
+		const result = await new AxeBuilder({ page })
+			.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+			.analyze();
+		expect
+			.soft(
+				result.violations.map((rule) => [rule.id, rule.nodes[0].failureSummary]),
+				slug
+			)
+			.toEqual([]);
+	}
 });

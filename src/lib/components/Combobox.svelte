@@ -1,5 +1,6 @@
 <script lang="ts" generics="T extends Option">
 	import { Combobox } from 'bits-ui';
+	import VisuallyHidden from './VisuallyHidden.svelte';
 	import VirtualOptions from '../internal/VirtualOptions.svelte';
 
 	import type { Option, ComboboxProps } from '../types.js';
@@ -95,6 +96,7 @@
 			/>
 		{/snippet}
 	</Combobox.Input>
+	<VisuallyHidden role="status">{open && !matches.length ? empty : ''}</VisuallyHidden>
 	<Combobox.Portal {...portalProps}>
 		<Combobox.Content aria-label={label} sideOffset={5} {...contentProps} data-ax="options">
 			{#if virtual}
@@ -117,7 +119,7 @@
 							{#if option}{@render option(item, item.value === value)}{:else}{item.label}{/if}
 						</Combobox.Item>
 					{:else}
-						<div role="status">{empty}</div>
+						<div role="option" aria-disabled="true" aria-selected="false">{empty}</div>
 					{/each}
 				</Combobox.Viewport>{/if}
 		</Combobox.Content>

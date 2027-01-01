@@ -160,5 +160,5 @@
 				</div>
 			{/each}
 		</div>
-	{:else}<div role="status">{empty}</div>{/if}
+	{:else}<div role="option" aria-disabled="true" aria-selected="false">{empty}</div>{/if}
 </div>
