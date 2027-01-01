@@ -5,12 +5,24 @@
 	type Props = Omit<
 		Extract<Calendar.RootProps, { type: 'single' }>,
 		'type' | 'children' | 'child'
-	> & { day?: Snippet<[DateValue]> };
+	> & {
+		day?: Snippet<[DateValue]>;
+		navigation?: 'buttons' | 'select';
+		monthProps?: Calendar.MonthSelectProps;
+		yearProps?: Calendar.YearSelectProps;
+		previousProps?: Calendar.PrevButtonProps;
+		nextProps?: Calendar.NextButtonProps;
+	};
 	let {
 		ref = $bindable(null),
 		value = $bindable(),
 		placeholder = $bindable(),
 		day,
+		navigation = 'buttons',
+		monthProps,
+		yearProps,
+		previousProps,
+		nextProps,
 		...rest
 	}: Props = $props();
 </script>
@@ -26,9 +38,13 @@
 >
 	{#snippet children({ months, weekdays })}
 		<Calendar.Header>
-			<Calendar.PrevButton>‹</Calendar.PrevButton><Calendar.Heading /><Calendar.NextButton>
-				›
-			</Calendar.NextButton>
+			<Calendar.PrevButton {...previousProps}>‹</Calendar.PrevButton>
+			{#if navigation === 'select'}
+				<Calendar.Heading data-part="hidden-heading" />
+				<Calendar.MonthSelect disabled={rest.disabled} {...monthProps} />
+				<Calendar.YearSelect disabled={rest.disabled} {...yearProps} />
+			{:else}<Calendar.Heading />{/if}
+			<Calendar.NextButton {...nextProps}>›</Calendar.NextButton>
 		</Calendar.Header>
 		<div data-part="months">
 			{#each months as month (month.value.toString())}

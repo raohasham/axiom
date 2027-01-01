@@ -8,6 +8,8 @@
 		trigger?: Snippet;
 		children: Snippet<[() => void]>;
 		closeLabel?: string;
+		size?: string;
+		triggerProps?: Dialog.TriggerProps;
 		contentProps?: Dialog.ContentProps;
 		portalProps?: Dialog.PortalProps;
 	};
@@ -19,6 +21,8 @@
 		trigger,
 		children,
 		closeLabel = 'Close',
+		size,
+		triggerProps,
 		contentProps,
 		portalProps,
 		onOpenChange,
@@ -31,12 +35,12 @@
 </script>
 
 <Dialog.Root {...rest} bind:open {onOpenChange}>
-	{#if trigger}<Dialog.Trigger data-ax="button" data-variant="outline">
+	{#if trigger}<Dialog.Trigger {...triggerProps} data-ax="button" data-variant="outline">
 			{@render trigger()}
 		</Dialog.Trigger>{/if}
 	<Dialog.Portal {...portalProps}>
 		<Dialog.Overlay />
-		<Dialog.Content {...contentProps} data-ax="drawer" data-side={side}>
+		<Dialog.Content {...contentProps} data-ax="drawer" data-side={side} --ax-drawer-size={size}>
 			<div data-part="header">
 				<Dialog.Title>{title}</Dialog.Title><Dialog.Close aria-label={closeLabel}>×</Dialog.Close>
 			</div>

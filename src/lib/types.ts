@@ -66,3 +66,5 @@ export type ComboboxProps<T extends Option = Option> = Omit<
 	filter?: (item: T, query: string) => boolean;
 	ref?: HTMLInputElement | null;
 };
+
+export type SidebarItem = { href: string; label: string };

@@ -7,6 +7,9 @@
 		--ax-text: #171b26;
 		--ax-muted: #606a7c;
 		--ax-line: #dfe3eb;
+		--ax-control-border: #80899b;
+		--ax-focus: #244fd5;
+		--ax-track: #757f91;
 		--ax-soft: #f3f5f9;
 		--ax-danger: #c02a3a;
 		--ax-success: #08784a;
@@ -23,10 +26,14 @@
 		color-scheme: light;
 	}
 	[data-axiom][data-theme='dark'] {
+		--ax-accent: #4267f5;
 		--ax-surface: #191c24;
 		--ax-text: #f4f6fc;
 		--ax-muted: #afb8ca;
 		--ax-line: #363d4b;
+		--ax-control-border: #8491a9;
+		--ax-focus: #a6bdff;
+		--ax-track: #78849a;
 		--ax-soft: #252b37;
 		--ax-info: #9eb5ff;
 		--ax-danger: #ff8893;

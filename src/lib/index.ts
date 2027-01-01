@@ -72,3 +72,4 @@ export { default as Breadcrumbs } from './components/Breadcrumbs.svelte';
 export { default as Drawer } from './components/Drawer.svelte';
 export { default as Calendar } from './components/Calendar.svelte';
 export { default as TagInput } from './components/TagInput.svelte';
+export { default as Sidebar } from './components/Sidebar.svelte';

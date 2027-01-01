@@ -59,6 +59,7 @@ import Wrench from '@lucide/svelte/icons/wrench';
 import MessageCircle from '@lucide/svelte/icons/message-circle';
 import ListOrdered from '@lucide/svelte/icons/list-ordered';
 import EyeOff from '@lucide/svelte/icons/eye-off';
+import PanelLeft from '@lucide/svelte/icons/panel-left';
 export const catalog = [
 	{
 		name: 'Button',
@@ -309,6 +310,10 @@ export const catalog = [
 			['bind:placeholder', 'DateValue', 'current date'],
 			['locale', 'string', 'inherited'],
 			['minValue / maxValue', 'DateValue', 'optional'],
+			['navigation', 'buttons, select', 'buttons'],
+			['monthProps / yearProps', 'Calendar select props', 'optional'],
+			['previousProps / nextProps', 'Calendar button props', 'optional'],
+			['isDateDisabled / isDateUnavailable', '(date) => boolean', 'optional'],
 			['day', 'Snippet of date', 'optional']
 		]
 	},
@@ -321,6 +326,8 @@ export const catalog = [
 		tip: 'The wrapper is a div. Provide a heading appropriate to the surrounding page in the header snippet.',
 		icon: PanelTop,
 		api: [
+			['padding', 'CSS length', '1.25rem'],
+			['variant', 'outline, elevated, soft', 'outline'],
 			['header / footer', 'Snippet', 'optional'],
 			['children', 'Snippet', 'optional']
 		]
@@ -533,6 +540,8 @@ export const catalog = [
 		api: [
 			['title', 'string', 'required'],
 			['side', 'start, end, top, bottom', 'end'],
+			['size', 'CSS length', '27rem or auto'],
+			['triggerProps', 'Dialog.TriggerProps', 'optional'],
 			['bind:open', 'boolean', 'false'],
 			['trigger', 'Snippet', 'optional'],
 			['children', 'Snippet receiving close', 'required'],
@@ -880,6 +889,26 @@ export const catalog = [
 		]
 	},
 	{
+		name: 'Sidebar',
+		title: 'Sidebar',
+		slug: 'sidebar',
+		category: 'Navigation',
+		summary: 'A labeled navigation landmark with a collapsible icon rail.',
+		tip: 'Use unique URLs and pass the current URL from your router. The compact layout preserves accessible link names. For a modal mobile menu place an expanded Sidebar inside Drawer and close on navigation.',
+		icon: PanelLeft,
+		api: [
+			['items', 'readonly { label, href }[]', 'required'],
+			['label', 'string', 'required'],
+			['current', 'active URL', 'optional'],
+			['collapsible / bind:collapsed', 'boolean', 'true / false'],
+			['header / footer', 'Snippet of collapsed', 'optional'],
+			['icon / trailing', 'Snippet of item', 'optional'],
+			['onNavigate', '(item, event) => void', 'optional'],
+			['collapseLabel / expandLabel', 'string', 'English'],
+			['onCollapsedChange', 'callback', 'optional']
+		]
+	},
+	{
 		name: 'Skeleton',
 		title: 'Skeleton',
 		slug: 'skeleton',
@@ -933,6 +962,8 @@ export const catalog = [
 			['bind:value', 'string[]', 'empty'],
 			['name', 'string', 'optional'],
 			['limit', 'number', 'unlimited'],
+			['required / requiredMessage', 'boolean / string', 'false / English'],
+			['announce', '(tag, action) => string', 'English'],
 			['onValueChange', 'callback', 'optional']
 		]
 	},
