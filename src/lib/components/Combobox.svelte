@@ -1,0 +1,85 @@
+<script lang="ts" generics="T extends Option">
+	import { Combobox } from 'bits-ui';
+
+	import type { Option, ComboboxProps } from '../types.js';
+
+	let {
+		ref = $bindable(null),
+		value = $bindable(''),
+		open = $bindable(false),
+		items,
+		label,
+		placeholder,
+		empty = 'No results',
+		inputProps,
+		contentProps,
+		portalProps,
+		option,
+		filter,
+		onOpenChange,
+		...rest
+	}: ComboboxProps<T> = $props();
+	// Keep arbitrary application metadata out of the DOM and primitive state.
+	let options = $derived(items.map(({ label, value, disabled }) => ({ label, value, disabled })));
+	let query = $state<string>();
+	let matches = $derived.by(() => {
+		const input = query ?? '';
+		const term = input.trim().toLowerCase();
+		return term
+			? items.filter((item) =>
+					filter ? filter(item, input) : item.label.toLowerCase().includes(term)
+				)
+			: items;
+	});
+	let current = $derived(items.find((item) => item.value === value)?.label ?? '');
+	// The editable search is transient. Escape must restore the submitted option's label.
+	let display = $derived(open ? (query ?? current) : current);
+</script>
+
+<Combobox.Root
+	{...rest}
+	type="single"
+	items={options}
+	inputValue={display}
+	bind:value
+	bind:open
+	onOpenChange={(next) => {
+		if (!next) query = undefined;
+		onOpenChange?.(next);
+	}}
+>
+	<Combobox.Input
+		{...inputProps}
+		bind:ref
+		aria-label={label}
+		{placeholder}
+		data-ax="input"
+		oninput={(e) => {
+			inputProps?.oninput?.(e);
+			if (e.defaultPrevented || rest.disabled) return;
+			query = e.currentTarget.value;
+			// Paste, speech input and mobile keyboards can edit without a keydown.
+			if (!open) {
+				open = true;
+				onOpenChange?.(true);
+			}
+		}}
+	>
+		{#snippet child({ props })}
+			<input {...props} value={display} />
+		{/snippet}
+	</Combobox.Input>
+	<Combobox.Portal {...portalProps}>
+		<Combobox.Content sideOffset={5} {...contentProps} data-ax="options">
+			<Combobox.Viewport>
+				{#each matches as item (item.value)}
+					<Combobox.Item value={item.value} label={item.label} disabled={item.disabled}>
+						{#if option}{@render option(item, item.value === value)}{:else}{item.label}{/if}
+					</Combobox.Item>
+				{:else}
+					<div role="status">{empty}</div>
+				{/each}
+			</Combobox.Viewport>
+		</Combobox.Content>
+	</Combobox.Portal>
+</Combobox.Root>

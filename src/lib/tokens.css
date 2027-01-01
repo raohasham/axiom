@@ -1,0 +1,39 @@
+@layer axiom {
+	:root,
+	[data-axiom][data-theme='light'] {
+		--ax-accent: #2855ed;
+		--ax-on-accent: #fff;
+		--ax-surface: #fff;
+		--ax-text: #171b26;
+		--ax-muted: #606a7c;
+		--ax-line: #dfe3eb;
+		--ax-soft: #f3f5f9;
+		--ax-danger: #c02a3a;
+		--ax-success: #08784a;
+		--ax-warning: #945100;
+		--ax-info: #2151d7;
+		--ax-radius: 0.55rem;
+		--ax-height: 2.375rem;
+		--ax-font: inherit;
+		--ax-shadow: 0 1px 2px #0d19350d;
+		--ax-pop: 0 10px 35px #111b3517, 0 2px 6px #111b350d;
+		--ax-z: 50;
+	}
+	[data-axiom][data-theme='light'] {
+		color-scheme: light;
+	}
+	[data-axiom][data-theme='dark'] {
+		--ax-surface: #191c24;
+		--ax-text: #f4f6fc;
+		--ax-muted: #afb8ca;
+		--ax-line: #363d4b;
+		--ax-soft: #252b37;
+		--ax-info: #9eb5ff;
+		--ax-danger: #ff8893;
+		--ax-success: #69dda8;
+		--ax-warning: #ffc46b;
+		--ax-shadow: 0 1px 2px #0004;
+		--ax-pop: 0 12px 38px #0005;
+		color-scheme: dark;
+	}
+}

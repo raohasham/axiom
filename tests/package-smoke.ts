@@ -1,0 +1,105 @@
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { strict as assert } from 'node:assert';
+
+const root = process.cwd();
+const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+const cwd = mkdtempSync(join(root, '.svelte-kit/consumer-'));
+function run(
+	command: string,
+	args: string[],
+	options: { cwd?: string; stdio?: 'pipe' | 'inherit' } = {}
+) {
+	return execFileSync(command, args, { cwd, encoding: 'utf8', stdio: 'inherit', ...options });
+}
+function file(name: string, source: string) {
+	writeFileSync(join(cwd, name), source);
+}
+try {
+	const packed = run('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', cwd], {
+		cwd: root,
+		stdio: 'pipe'
+	});
+	const archive = JSON.parse(packed)[0].filename;
+	const deps = [
+		'svelte',
+		'@internationalized/date',
+		'@sveltejs/vite-plugin-svelte',
+		'@sveltejs/ts-content-mapper',
+		'typescript',
+		'vite'
+	];
+	file(
+		'package.json',
+		JSON.stringify({
+			name: 'axiom-consumer',
+			private: true,
+			type: 'module',
+			dependencies: {
+				...Object.fromEntries(deps.map((key) => [key, pkg.devDependencies[key]])),
+				[pkg.name]: 'file:./' + archive
+			}
+		})
+	);
+	run('npm', ['install', '--prefer-offline', '--no-audit', '--no-fund', '--ignore-scripts']);
+	file(
+		'tsconfig.json',
+		JSON.stringify({
+			compilerOptions: {
+				moduleResolution: 'bundler',
+				module: 'esnext',
+				target: 'esnext',
+				strict: true,
+				skipLibCheck: true,
+				noEmit: true,
+				types: ['vite/client']
+			},
+			contentMappers: [{ package: '@sveltejs/ts-content-mapper' }],
+			include: ['App.svelte', 'server.ts', 'main.ts']
+		})
+	);
+	file(
+		'vite.config.js',
+		`import {svelte} from '@sveltejs/vite-plugin-svelte';export default {plugins:[svelte()]};`
+	);
+	file(
+		'App.svelte',
+		`<script lang="ts">
+ import {Field,Input,DataTable,Select,type Column} from '@raohasham/axiom-ui';
+ import {Tabs} from '@raohasham/axiom-ui/primitives';
+ import Button from '@raohasham/axiom-ui/components/Button.svelte';
+ const choices=[{value:'yes',label:'Yes',id:1}] as const;
+ let value=$state('Alex');
+ const rows=[{id:'first',name:'Rao'}];
+ const columns:Column<typeof rows[number]>[]=[{key:'name',header:'Name',value:r=>r.name}];
+ </script>
+ <Button variant="primary" onclick={()=>value='Saved'}>{value}</Button>
+ <Field label="Name">{#snippet children(props)}<Input {...props} bind:value name="name"/>{/snippet}</Field>
+ <DataTable {rows} {columns} rowKey={item=>item.id} caption="People"/>
+ <Select label="Choice" items={choices}>{#snippet option(item)}{item.id.toFixed(0)}{/snippet}</Select>
+ <Tabs.Root value="one"><Tabs.List aria-label="Views"><Tabs.Trigger value="one">One</Tabs.Trigger></Tabs.List><Tabs.Content value="one">Details</Tabs.Content></Tabs.Root>`
+	);
+	file(
+		'index.html',
+		'<html data-axiom><body><script type="module" src="/main.ts"></script></body></html>'
+	);
+	file(
+		'main.ts',
+		`import {mount} from 'svelte';import '@raohasham/axiom-ui/styles.css';import App from './App.svelte';mount(App,{target:document.body});`
+	);
+	file(
+		'server.ts',
+		`import {render} from 'svelte/server';import App from './App.svelte';export const html=render(App).body;`
+	);
+	run('npm', ['exec', '--', 'tsc', '--noEmit', '--runExternalCode']);
+	run('npm', ['exec', '--', 'vite', 'build']);
+	run('npm', ['exec', '--', 'vite', 'build', '--ssr', 'server.ts', '--outDir', 'server']);
+	const { html } = await import(pathToFileURL(join(cwd, 'server/server.js')).href);
+	for (const content of ['Alex', 'Rao', 'Details', 'name="name"'])
+		assert.ok(html.includes(content), content);
+	console.log('Consumer type checking, client build and server rendering passed.');
+} finally {
+	rmSync(cwd, { recursive: true, force: true });
+}

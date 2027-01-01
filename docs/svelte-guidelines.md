@@ -1,0 +1,40 @@
+# Svelte engineering guidelines
+
+The current development stack uses Svelte 5.64, SvelteKit 3 and @sveltejs/package 4. The library supports the Svelte 5 range declared in package.json. Consult the [official best practices](https://svelte.dev/docs/svelte/best-practices) on upgrades and check the minimum supported release before adopting newer syntax.
+
+## State belongs to an owner
+
+- Use plain constants for static data. Introduce [`$state`](https://svelte.dev/docs/svelte/$state) for mutable state observed by markup. Prefer immutable replacement with `$state.raw` for large records or external class instances.
+- Use [`$derived`](https://svelte.dev/docs/svelte/$derived) or `$derived.by` for pure filtering, formatting and state computed from props. Destructuring an initial prop into a separate variable captures a snapshot.
+- Restrict [effects](https://svelte.dev/docs/svelte/$effect) to synchronization with external systems. Handle user intent in event handlers. Clean up timers, observers, subscriptions and listeners. Effects run on the client and must never be necessary for the initial HTML.
+- Declare [`$bindable`](https://svelte.dev/docs/svelte/$bindable) for documented two-way channels. Accept controlled values and unbound defaults. Choose a fallback only when the caller can always bind a defined value. Avoid mutating ordinary object and array props.
+- Preserve ownership in form adapters with [function bindings](https://svelte.dev/docs/svelte/bind#Function-bindings). Test clearing a value and changes initiated by an external parent.
+- Keep per-request and per-instance state local. Use [typed context](https://svelte.dev/docs/svelte/context) for related components, scoped to their root. Never store user data in module-level state during SSR. See [SvelteKit state management](https://svelte.dev/docs/kit/state-management).
+
+## Component contract
+
+1. Use TypeScript, [`$props`](https://svelte.dev/docs/svelte/$props), snippets and callback props. Use the modern event attributes such as `onclick`. Prefer explicit custom events such as `onSortChange` to dispatchers.
+2. Model native wrappers with [svelte/elements](https://svelte.dev/docs/svelte/typescript#Typing-wrapper-components). Omit conflicting properties, document value types and preserve form, ARIA, data attributes, classes, attachments and native handlers. If a component owns a handler, compose the caller's handler and honor cancellation when applicable.
+3. Spread caller props before the invariants the wrapper must own. A button defaults to `type="button"`. Icon-only controls need an accessible name. A native label must target the actual control. Use [`$props.id()`](<https://svelte.dev/docs/svelte/$props#$props.id()>) for hydration-safe associations.
+4. Use typed [snippets](https://svelte.dev/docs/svelte/snippet) and [`{@render}`](https://svelte.dev/docs/svelte/@render) for custom content. Generic components should preserve application row and option types. Export a named type when declaration inference reaches dependency internals. Validate the generated declarations from a consumer.
+5. Prefer [class arrays and conditional objects](https://svelte.dev/docs/svelte/class) and [reactive declaration tags](https://svelte.dev/docs/svelte/declaration-tags) in templates. Use stable data keys for [each blocks](https://svelte.dev/docs/svelte/each). Numeric keys are appropriate for permanent positions such as PIN slots. A key block is appropriate for an explicit demo reset.
+6. Prefer [attachments](https://svelte.dev/docs/svelte/@attach) with cleanup for DOM integrations. Use the document and window elements for declarative global events. Keep browser APIs out of module initialization.
+7. For a Bits UI child snippet, apply all supplied props to a single element of the expected type. Retain event composition, references, IDs and focus handling. Verify the result with only the keyboard.
+
+## Styling and interaction
+
+Use `data-ax` for Axiom controls and `data-part` for structural hooks. Keep optional CSS in the axiom layer, scoped to those hooks or an explicit `data-axiom` ancestor for compound parts. Document new public variables. Use logical properties, visible focus, forced colors, reduced motion and sufficient text and non-text contrast. Check long translated labels and narrow viewports. Keep CSS out of JavaScript entry points.
+
+Prefer native form controls and validation when suitable. For widgets with custom semantics, consult the relevant [WAI-ARIA Authoring Practices pattern](https://www.w3.org/WAI/ARIA/apg/patterns/). Cover accessible names, keyboard selection, focus entry and restoration, disabled options, Escape, inert content and error messages. Automated checks complement screen-reader and device testing.
+
+## Performance and packaging
+
+- Keep application dependencies, icons, highlighting and routing outside src/lib. Use relative ESM imports with extensions. Export named modules, preserve CSS side effects, and check unused components disappear from consumer builds.
+- Keep sorting and filtering pure and avoid work for inactive controls. Window long collections only when row dimensions are predictable. Provide a non-windowed path for print, search and accessibility when the application requires it. Measure actual rendered nodes and bundle output.
+- Verify server rendering and hydration without client-only initial conditions. Choose explicit time zones and locales for deterministic snapshots. Browser state belongs in mount callbacks or event handlers.
+- Follow [SvelteKit packaging](https://svelte.dev/docs/kit/packaging) and [performance](https://svelte.dev/docs/kit/performance). Version 4 emits distinct dist/src and dist/types trees. Keep every export mapped to its declaration and implementation. Test the actual npm tarball.
+- Avoid experimental compiler features in consumer-facing files. Treat removed properties, changed defaults, altered bindings, CSS hooks and minimum versions as API changes.
+
+## Definition of done
+
+Add the implementation or compound export, optional styles, a runnable src/examples file and a catalog entry with a description, key properties and interaction notes. Add a regression test for expected behavior. Run `npm run verify` from a clean install. Inspect the catalog in both themes and check keyboard-only operation. Record caveats and next priorities in ROADMAP.md.
