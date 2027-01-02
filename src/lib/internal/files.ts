@@ -18,7 +18,7 @@ export function fileProblem(
 	for (const file of files) {
 		if (maxBytes !== undefined && file.size > maxBytes)
 			return { reason: 'size', file, limit: maxBytes };
-		if (rules?.length) {
+		if (accept && rules?.length) {
 			const type = file.type.toLowerCase();
 			const name = file.name.toLowerCase();
 			if (
@@ -30,7 +30,7 @@ export function fileProblem(
 							: type === rule
 				)
 			) {
-				return { reason: 'type', file, accept: accept! };
+				return { reason: 'type', file, accept };
 			}
 		}
 	}

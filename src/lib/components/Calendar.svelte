@@ -33,6 +33,15 @@
 	function constrain(date: DateValue) {
 		return navigation === 'select' ? limitPlaceholder(date, rest.minValue, rest.maxValue) : date;
 	}
+	// Availability can change without a navigation event. Reconcile only
+	// the cursor, never the user's selected value.
+	let bounded = $derived(placeholder && constrain(placeholder));
+	$effect.pre(() => {
+		if (bounded && placeholder && bounded.compare(placeholder) !== 0) {
+			placeholder = bounded;
+			onPlaceholderChange?.(bounded);
+		}
+	});
 </script>
 
 <Calendar.Root
@@ -40,7 +49,7 @@
 	{...rest}
 	type="single"
 	bind:value
-	bind:placeholder={() => placeholder, (next) => (placeholder = next && constrain(next))}
+	bind:placeholder={() => bounded, (next) => (placeholder = next && constrain(next))}
 	onPlaceholderChange={(next) => onPlaceholderChange?.(constrain(next))}
 	bind:ref
 	data-ax="calendar"
@@ -48,8 +57,8 @@
 	{#snippet children({ months, weekdays })}
 		<Calendar.Header>
 			<Calendar.PrevButton {...previousProps}>‹</Calendar.PrevButton>
-			{#if navigation === 'select'}
-				{const cursor = $derived(placeholder ?? months[0].value)}
+			{#if navigation === 'select' && months[0]}
+				{const cursor = $derived(bounded ?? months[0].value)}
 				{const options = $derived(
 					navigationOptions(
 						cursor,
@@ -86,7 +95,7 @@
 						</Calendar.GridRow>
 					</Calendar.GridHead>
 					<Calendar.GridBody>
-						{#each month.weeks as week (week[0].toString())}
+						{#each month.weeks as week (week[0]?.toString() ?? week)}
 							<Calendar.GridRow>
 								{#each week as date (date.toString())}
 									<Calendar.Cell {date} month={month.value}>

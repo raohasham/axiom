@@ -1,6 +1,6 @@
 <script lang="ts" generics="T extends Option">
 	import ExternalChoice from '../internal/ExternalChoice.svelte';
-	import { blocked, watchChoiceForm } from '../internal/choice-form.js';
+	import { activeDescendant, blocked, watchChoiceForm } from '../internal/choice-form.js';
 	import { Combobox } from 'bits-ui';
 	import VisuallyHidden from './VisuallyHidden.svelte';
 	import VirtualOptions from '../internal/VirtualOptions.svelte';
@@ -154,7 +154,7 @@
 					? open
 						? windowed?.activeId()
 						: undefined
-					: (props['aria-activedescendant'] as string | undefined)}
+					: activeDescendant(props['aria-activedescendant'])}
 			/>
 		{/snippet}
 	</Combobox.Input>

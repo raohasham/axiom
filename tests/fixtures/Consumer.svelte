@@ -1,5 +1,6 @@
 <script lang="ts">
 	import {
+		Calendar,
 		NumberInput,
 		NativeSelect,
 		DataTable,
@@ -13,6 +14,7 @@
 		AsyncCombobox,
 		MultiSelect
 	} from '#lib';
+	import { CalendarDate } from '@internationalized/date';
 	import { onMount } from 'svelte';
 	const people = [
 		{ id: 'one', name: 'Sam Bell', department: 'private-team', hidden: true },
@@ -116,6 +118,17 @@
 		{ class: 'adapter' },
 		{ type: 'file', name: 'draft', readonly: true, required: true }
 	);
+	const booked = new CalendarDate(2026, 6, 12);
+	let viewing = $state.raw(booked);
+	let chosenDate = $state.raw(booked);
+	let minDate = $state.raw(new CalendarDate(2025, 10, 1));
+	let maxDate = $state.raw(new CalendarDate(2026, 8, 30));
+	const filtered = [
+		{ label: 'Alpha', value: 'a' },
+		{ label: 'Beta', value: 'b' },
+		{ label: 'Bravo', value: 'c' }
+	];
+	let confirmed = $state('');
 </script>
 
 <div data-ready={ready}>
@@ -544,3 +557,51 @@
 	Clear part values
 </button>
 <button onclick={() => (controlOwner = 'part-external')}>Assign part owner</button>
+
+<div id="booking">
+	<Calendar
+		navigation="select"
+		calendarLabel="Booking"
+		locale="en-US"
+		bind:placeholder={viewing}
+		bind:value={chosenDate}
+		minValue={minDate}
+		maxValue={maxDate}
+	/>
+	<span id="dates">{viewing.toString()}/{chosenDate.toString()}</span>
+	<button
+		onclick={() => {
+			minDate = new CalendarDate(2026, 8, 5);
+			maxDate = new CalendarDate(2026, 9, 1);
+		}}
+	>
+		August only
+	</button>
+	<button
+		onclick={() => {
+			minDate = new CalendarDate(2026, 1, 1);
+			maxDate = new CalendarDate(2026, 12, 31);
+		}}
+	>
+		Expand availability
+	</button>
+	<button
+		onclick={() => {
+			minDate = new CalendarDate(2026, 1, 1);
+			maxDate = new CalendarDate(2026, 4, 25);
+		}}
+	>
+		Through April
+	</button>
+</div>
+<form id="filtered">
+	<Combobox
+		name="filter"
+		label="Filtered person"
+		items={filtered}
+		value="a"
+		{virtual}
+		onValueChange={(key) => (confirmed = key)}
+	/>
+	<span id="confirmed">{confirmed}</span>
+</form>

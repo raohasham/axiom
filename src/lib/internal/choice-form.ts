@@ -1,6 +1,10 @@
 import { untrack } from 'svelte';
 import { onFormReset } from './form-reset.js';
 
+export function activeDescendant(value: unknown) {
+	return typeof value === 'string' ? value : undefined;
+}
+
 type Control = HTMLInputElement | HTMLButtonElement;
 
 // A portal does not inherit disabled state from the fieldset around its trigger.

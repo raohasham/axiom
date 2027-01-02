@@ -17,7 +17,8 @@ export function moveOption(
 				if (!loop) return result >= items.length ? -1 : result;
 				index = step > 0 ? 0 : items.length - 1;
 			}
-			if (!items[index].disabled) {
+			const item = items[index];
+			if (item && !item.disabled) {
 				result = index;
 				break;
 			}
@@ -32,7 +33,7 @@ export function matchOption(items: readonly Option[], from: number, query: strin
 	for (let i = 1; i <= items.length; i++) {
 		const index = (from + i + items.length) % items.length;
 		const item = items[index];
-		if (!item.disabled && item.label.toLowerCase().startsWith(prefix)) return index;
+		if (item && !item.disabled && item.label.toLowerCase().startsWith(prefix)) return index;
 	}
 	return -1;
 }

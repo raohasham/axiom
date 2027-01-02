@@ -149,8 +149,9 @@
 			<span role="status">{selection.summary?.(selected.size) ?? selected.size + ' selected'}</span>
 		{/if}
 		{#if pagination && range}
+			{const current = $derived(range.page)}
 			<nav aria-label={pagination.label ?? caption + ' pages'}>
-				<button type="button" aria-disabled={range.page === 1} onclick={() => go(range!.page - 1)}>
+				<button type="button" aria-disabled={range.page === 1} onclick={() => go(current - 1)}>
 					{pagination.previousLabel ?? 'Previous'}
 				</button>
 				<span role="status">
@@ -160,7 +161,7 @@
 				<button
 					type="button"
 					aria-disabled={range.page === range.pages}
-					onclick={() => go(range!.page + 1)}
+					onclick={() => go(current + 1)}
 				>
 					{pagination.nextLabel ?? 'Next'}
 				</button>

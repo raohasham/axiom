@@ -42,21 +42,35 @@
 	// Keep the cursor by identity. The index is a fast path for ordinary keystrokes.
 	let cursor = $state.raw<{ key: string; index: number; pointer: boolean }>();
 	function highlight(index: number, pointer = false) {
-		cursor = { key: items[index].value, index, pointer };
+		const item = items[index];
+		cursor = item && !item.disabled ? { key: item.value, index, pointer } : undefined;
 	}
 	let active = $derived.by(() => {
 		if (cursor) {
 			const { key, index } = cursor;
 			const position =
 				items[index]?.value === key ? index : items.findIndex((item) => item.value === key);
-			if (position >= 0 && !items[position].disabled) return position;
+			const current = items[position];
+			if (current && !current.disabled) return position;
 		}
 		const selected = filtering
 			? -1
 			: items.findIndex((item) => !item.disabled && item.value === initial);
 		return selected >= 0 ? selected : moveOption(items, -1, 1, false);
 	});
-	let indices = $derived(optionWindow(range.start, range.end, active));
+	// When an edit removes the highlighted result, adopt the visible fallback.
+	// A refresh or reorder that still contains the key leaves it untouched.
+	$effect.pre(() => {
+		if (editable && filtering && cursor && items[active]?.value !== cursor.key) highlight(active);
+	});
+	let visible = $derived.by(() => {
+		const rows: { item: T; index: number }[] = [];
+		for (const index of optionWindow(range.start, range.end, active)) {
+			const item = items[index];
+			if (item) rows.push({ item, index });
+		}
+		return rows;
+	});
 	let buffer = '',
 		lastKey = 0;
 
@@ -134,8 +148,7 @@
 >
 	{#if items.length}
 		<div role="presentation" style:position="relative" style:height={items.length * row + 'px'}>
-			{#each indices as index (items[index].value)}
-				{const item = $derived(items[index])}
+			{#each visible as { item, index } (item.value)}
 				{const selected = $derived(
 					typeof value === 'string' ? item.value === value : value.includes(item.value)
 				)}

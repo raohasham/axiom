@@ -1,4 +1,5 @@
 <script lang="ts" generics="T extends Option">
+	import { activeDescendant } from './choice-form.js';
 	import { Select } from 'bits-ui';
 	import VisuallyHidden from '../components/VisuallyHidden.svelte';
 	import type { Snippet } from 'svelte';
@@ -53,7 +54,7 @@
 				? open
 					? windowed?.activeId()
 					: undefined
-				: (props['aria-activedescendant'] as string | undefined)
+				: activeDescendant(props['aria-activedescendant'])
 		})}
 		{#if triggerProps?.child}
 			{@render triggerProps.child({ props: trigger })}

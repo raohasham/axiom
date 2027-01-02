@@ -137,8 +137,10 @@
 			if (event.key === 'Enter' || event.key === ',') {
 				event.preventDefault();
 				add(event.currentTarget);
-			} else if (event.key === 'Backspace' && !draft && value.length)
-				remove(value[value.length - 1]);
+			} else if (event.key === 'Backspace' && !draft) {
+				const last = value.at(-1);
+				if (last !== undefined) remove(last);
+			}
 		}}
 	/>
 	{#if lengthError}

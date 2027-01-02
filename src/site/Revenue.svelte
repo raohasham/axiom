@@ -26,9 +26,10 @@
 			dates: ['Jul', 'Oct', 'Jan', 'Apr', 'Jun'],
 			points: [95, 65, 85, 72, 60, 63, 55, 32, 44, 28, 34, 7]
 		}
-	];
-	let range = $state('month');
-	let period = $derived(periods.find((entry) => entry.value === range)!);
+	] as const;
+	const defaultPeriod = periods[1];
+	let range = $state<string>(defaultPeriod.value);
+	let period = $derived(periods.find((entry) => entry.value === range) ?? defaultPeriod);
 	let path = $derived.by(() => {
 		const { points } = period;
 		const delta = 320 / (points.length - 1);
