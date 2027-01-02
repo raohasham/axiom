@@ -49,6 +49,7 @@ export { default as AsyncCombobox } from './components/AsyncCombobox.svelte';
 export { default as Combobox } from './components/Combobox.svelte';
 export { default as EmptyState } from './components/EmptyState.svelte';
 export { default as Field } from './components/Field.svelte';
+export { default as FileDropzone } from './components/FileDropzone.svelte';
 export { default as FileInput } from './components/FileInput.svelte';
 export { default as Grid } from './components/Grid.svelte';
 export { default as IconButton } from './components/IconButton.svelte';

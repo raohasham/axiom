@@ -658,6 +658,26 @@ export const catalog = [
 		]
 	},
 	{
+		name: 'FileDropzone',
+		title: 'File Dropzone',
+		slug: 'file-dropzone',
+		category: 'Forms',
+		summary: 'Choose or drop documents, review errors and remove individual files.',
+		tip: 'Press Enter on the picker to browse. A drop replaces the selection. Remove a file with its named button. Read repeated entries with FormData.getAll and always validate uploads on the server. This demo stays local.',
+		icon: FileUp,
+		api: [
+			['label', 'string', 'required'],
+			['bind:files', 'FileList', 'optional'],
+			['accept / name / form', 'string', 'optional'],
+			['multiple / required / disabled', 'boolean', 'false'],
+			['maxFiles / maxBytes', 'count / bytes per file', 'optional'],
+			['hint / error / requiredMessage', 'string', 'optional'],
+			['prompt / file', 'drag state / file and index snippets', 'optional'],
+			['formatProblem', '(problem: FileProblem) => string', 'English messages'],
+			['removeLabel', '(file, index) => string', 'English label']
+		]
+	},
+	{
 		name: 'FileInput',
 		title: 'File Input',
 		slug: 'file-input',

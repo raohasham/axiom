@@ -218,6 +218,43 @@ Use [CheckboxGroup](../src/examples/CheckboxGroup.svelte) for a short list of in
 
 Pass readonly records and a stable key function to DataTable. A column comparator enables the sort header. Supply `manualSort` and handle `onSortChange` to drive a server query while preserving the server's row order. Reset pagination on sort changes. Map the sort key to a server-side allowlist. For a headless table library, pass its visible row model and render cells through typed snippets. Application data fetching stays outside the table.
 
+## File selection and uploads
+
+Choose [FileInput](../src/examples/FileInput.svelte) for a plain browser picker or [FileDropzone](../src/examples/FileDropzone.svelte) for a drop target, per-file removal and client-side validation. Both bind a native `FileList`. Leave it uninitialized during server rendering, as in the [Svelte file binding guide](https://svelte.dev/docs/svelte/bind#input-bind:files).
+
+```svelte
+<script lang="ts">
+	import { FileDropzone } from '@raohasham/axiom-ui';
+
+	let files = $state<FileList>();
+	let error = $state('');
+</script>
+
+<form action="/documents" method="post" enctype="multipart/form-data">
+	<FileDropzone
+		label="Supporting documents"
+		hint="Select up to three PDF files of 2 MiB each."
+		name="document"
+		accept=".pdf"
+		multiple
+		required
+		maxFiles={3}
+		maxBytes={2 * 1024 * 1024}
+		bind:files
+		{error}
+		onchange={() => (error = '')}
+	/>
+	<button type="submit">Send documents</button>
+	<button type="reset">Reset</button>
+</form>
+```
+
+- A selection replaces all previous files. Dropping several files on a single-file input reports the problem and leaves the previous selection untouched. Other errors leave the files available for removal and block native submission. Application code must clear a server-provided `error` when appropriate.
+- Read repeated entries with `formData.getAll('document')`. The browser may submit an empty file with an empty name when an optional picker is empty. For a manual fetch, pass the FormData as the body and let the browser set the multipart boundary. Pass an AbortSignal for upload cancellation.
+- The picker remains keyboard accessible. A drop or removal dispatches bubbling input and change events. Reset uses the owning form. To clear from application code on the client, assign `files = new DataTransfer().files`. Use `form` to associate a picker with a separate form. File names are rendered as text.
+- The component checks file extensions, MIME alternatives, wildcards, file count and bytes per file. Client metadata is untrusted. Enforce authorization, size limits, content checks and storage policy at the server. Axiom never reads file contents or initiates an upload.
+- Use the `prompt(dragging)` and `file(item, index)` snippets for noninteractive content. Keep action buttons outside the prompt. Translate errors with `formatProblem`, `requiredMessage` and `removeLabel`. Set `--ax-dropzone-height`, `--ax-dropzone-border` and `--ax-dropzone-active` on the surrounding theme.
+
 ## Dates, portals and themes
 
 Keep a single compatible installation of `@internationalized/date`. Prefer CalendarDate for date-only input and convert to a timestamp only with a chosen time zone. Supply deterministic locale and placeholder values when prerendering. The [date guide](https://bits-ui.com/docs/dates) explains the distinction between date, time and zoned values.

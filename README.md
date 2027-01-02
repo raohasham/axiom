@@ -1,6 +1,6 @@
 # Axiom UI
 
-A Svelte 5 component library with TypeScript declarations, optional CSS and a searchable catalog. Each of the 72 catalog entries pairs a live example with its source, key properties and interaction guidance.
+A Svelte 5 component library with TypeScript declarations, optional CSS and a searchable catalog. Each of the 73 catalog entries pairs a live example with its source, key properties and interaction guidance.
 
 **Preview status** · The package is available from this checkout. There is no npm release. The repository currently specifies `UNLICENSED`. The owner must choose distribution terms before third-party reuse.
 
@@ -58,14 +58,14 @@ Add `data-axiom` to your document's html element to scope compound styles, inclu
 
 ### Which API should I use?
 
-| Need                   | Entry point                      | Example                                                                                    |
-| ---------------------- | -------------------------------- | ------------------------------------------------------------------------------------------ |
-| Native form semantics  | `@raohasham/axiom-ui`            | [Field](src/examples/Field.svelte), [CheckboxGroup](src/examples/CheckboxGroup.svelte)     |
-| Configured controls    | `@raohasham/axiom-ui`            | [Select](src/examples/Select.svelte), [Calendar](src/examples/Calendar.svelte)             |
-| Custom composition     | `@raohasham/axiom-ui`            | [Dialog](src/examples/Dialog.svelte), [Tabs](src/examples/Tabs.svelte)                     |
-| Lower-level primitives | `@raohasham/axiom-ui/primitives` | Bits UI namespaces, including Select.Root and Calendar.Root                                |
-| Large collections      | `@raohasham/axiom-ui`            | [DataTable](src/examples/DataTable.svelte), [VirtualList](src/examples/VirtualList.svelte) |
-| Styling only           | `@raohasham/axiom-ui/tokens.css` | CSS variables without control rules                                                        |
+| Need                   | Entry point                      | Example                                                                                                                                  |
+| ---------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Native form semantics  | `@raohasham/axiom-ui`            | [Field](src/examples/Field.svelte), [CheckboxGroup](src/examples/CheckboxGroup.svelte), [FileDropzone](src/examples/FileDropzone.svelte) |
+| Configured controls    | `@raohasham/axiom-ui`            | [Select](src/examples/Select.svelte), [Calendar](src/examples/Calendar.svelte)                                                           |
+| Custom composition     | `@raohasham/axiom-ui`            | [Dialog](src/examples/Dialog.svelte), [Tabs](src/examples/Tabs.svelte)                                                                   |
+| Lower-level primitives | `@raohasham/axiom-ui/primitives` | Bits UI namespaces, including Select.Root and Calendar.Root                                                                              |
+| Large collections      | `@raohasham/axiom-ui`            | [DataTable](src/examples/DataTable.svelte), [VirtualList](src/examples/VirtualList.svelte)                                               |
+| Styling only           | `@raohasham/axiom-ui/tokens.css` | CSS variables without control rules                                                                                                      |
 
 For an individual Axiom component, use a direct default import such as `import Button from '@raohasham/axiom-ui/components/Button.svelte'`. This skips the main module graph in development. Compound families are available through the root or primitives entry.
 

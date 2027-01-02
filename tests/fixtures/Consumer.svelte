@@ -4,6 +4,7 @@
 		AvatarGroup,
 		TagInput,
 		CheckboxGroup,
+		FileDropzone,
 		Select,
 		Combobox,
 		AsyncCombobox,
@@ -73,6 +74,8 @@
 		return letters.filter((item) => item.label.startsWith(query));
 	}
 	let destination = $state('travel');
+	let attachments = $state<FileList>();
+	let fileChanges = $state(0);
 	let ready = $state(false);
 	onMount(() => {
 		ready = true;
@@ -292,3 +295,20 @@
 <button onclick={() => (destination = destination === 'travel' ? 'alternate' : 'travel')}>
 	Move choices
 </button>
+
+<form id="identity"></form>
+<FileDropzone
+	name="portrait"
+	form="identity"
+	label="Portrait"
+	bind:files={attachments}
+	accept="image/*"
+	required
+	onchange={() => fileChanges++}
+>
+	{#snippet file(item, index)}
+		{index + 1}. {item.name}
+	{/snippet}
+</FileDropzone>
+<button onclick={() => (attachments = new DataTransfer().files)}>Clear portrait</button>
+<span id="file-state">{attachments?.length ?? 0}/{fileChanges}</span>

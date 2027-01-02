@@ -140,3 +140,29 @@ export type AsyncComboboxProps<T extends Option = Option> = Omit<
 };
 
 export type SidebarItem = { href: string; label: string };
+
+export type FileProblem =
+	| { reason: 'count'; limit: number }
+	| { reason: 'type'; file: File; accept: string }
+	| { reason: 'size'; file: File; limit: number };
+
+export type FileDropzoneProps = ElementProps<
+	'input',
+	{
+		type?: never;
+		value?: never;
+		children?: never;
+		label: string;
+		hint?: string;
+		files?: FileList;
+		maxFiles?: number;
+		/** Maximum bytes per file, inclusive. */
+		maxBytes?: number;
+		error?: string;
+		requiredMessage?: string;
+		formatProblem?: (problem: FileProblem) => string;
+		removeLabel?: (file: File, index: number) => string;
+		prompt?: Snippet<[dragging: boolean]>;
+		file?: Snippet<[file: File, index: number]>;
+	}
+>;
