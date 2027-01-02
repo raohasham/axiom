@@ -37,14 +37,23 @@ The library has 41 configured components and 73 catalog entries. [CheckboxGroup]
 - [#13](https://github.com/raohasham/axiom/issues/13) covers partial-year calendar jumps. The [navigation tests](tests/navigation.spec.ts) check both boundaries, keyboard entry and selection, and detect clipped year labels at 320 CSS pixels.
 - Run `npm run test:package -- --sizes` to measure isolated production consumers and assert that Button and NativeSelect exclude Bits UI and Sonner. Revisit the [measurements and trade-offs](docs/accessibility-review.md#consumer-bundle-measurements) after dependency changes.
 
+## Follow-up issue review and data tables
+
+- The [remote record tests](tests/remote-record.consumer.ts) confirm that choosing a refreshed record with an unchanged ID updates its label without duplicating change notifications (#14).
+- The [upload](tests/file-dropzone.consumer.ts), [tag](tests/forms.consumer.ts) and [native binding tests](tests/native.consumer.ts) cover synchronous submission, trimmed minimum length, numeric clearing, duplicate files, accepted and canceled resets, string option values and group validation (#15, #16, #18, #19, #22, #26, #27, #32).
+- The [navigation tests](tests/navigation.consumer.ts) check changed calendar bounds and filter broadening in both renderers (#17, #23). The [calendar guide](docs/integrations.md#partial-months-and-time-of-day) explains which months a timed cursor can reach and how to model day-only availability (#33).
+- The [adapter tests](tests/part-props.consumer.ts) protect form submission when adapters set disabled or conflicting input properties (#20, #28). The [binding tests](tests/bindings.consumer.ts) check ref teardown and initially undefined choices (#21). The [type fixture](tests/fixtures/part-types.ts) rejects unsupported child snippets (#30).
+- Source checks now include TypeScript lint probes, explicit narrowing, indexed access checks in the library and first-party runes mode (#24, #25, #29, #31). The minimum-version package test caught an additional popup positioning regression on spread updates. [Reselection tests](tests/choices.consumer.ts) check that the active row is inside the viewport.
+- [DataTable](src/examples/DataTable.svelte) now supports local or server paging and keyed row selection. Tests cover partial pages, keyboard operation, locked rows, work across pages, server order, empty results and hydration. See the [server query integration](docs/integrations.md#tables-and-server-queries).
+
 ## Next priorities
 
 1. **Expand form coverage.** Add a fixture using a real server action and a schema adapter. Exercise server-side multipart validation, upload cancellation and retry, server errors and failed submissions. Preserve the consumer checks for form ownership and resets. Keep the repeated-name, required tag and composition tests passing. Keep dependencies out of the base entry.
 2. **Exercise each interaction family.** Add tests for nested menus in dialogs, focus restoration after removal, command search, disabled dates, date-range boundaries, non-English locale formatting, RTL and time zones. Include light, dark and forced-color modes. Give each component a failure-state example where applicable.
 3. **Improve collection controls.** Test remote searches with a real paginated endpoint, authorization changes and a query-cache adapter. Exercise page-independent MultiSelect chips, permanent revocation and remounts with cached values. Profile filtering and large chip counts before adding a summary-only mode.
-4. **Extend data display.** Add table selection, pagination and accessible column visibility with a headless table adapter example. Preserve server sorting and add a paginated alternative to the virtual list.
+4. **Extend data display.** Build an accessible column chooser with a headless table adapter example. Preserve server order, page selection and keyboard focus when a column is removed. Profile large, paginated datasets before introducing row virtualization.
 5. **Expand the catalog.** Build a stepper for multi-page forms with a named ordered list, current step, preserved state and focus management. Evaluate split panes and tree views for concrete application workflows before adding them. Document keyboard behavior and form support with each feature. Add them only when the demos and tests are ready.
-6. **Release readiness.** Automate the browser matrix alongside Chromium. Add CI with package and consumer builds, record the isolated import measurements, track gzip budgets, test minimum peer versions and complete manual assistive technology checks. Track upstream optional SvelteKit peer compatibility. Confirm naming and distribution rights with the owner before any release.
+6. **Release readiness.** Automate the browser matrix alongside Chromium. Track isolated import measurements and gzip budgets. Exercise the minimum date peer and complete manual assistive technology checks. Track upstream optional SvelteKit peer compatibility. Confirm naming and distribution rights with the owner before any release.
 
 ## Continuation
 

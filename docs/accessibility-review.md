@@ -41,6 +41,14 @@ Remote requests can finish in any order. The [interaction tests](../tests/async-
 - **Calendars.** Bits UI 2.24.5 sets the placeholder year directly. Axiom limits it to the allowed range before notifying the binding and callback. In a narrow calendar the selectors wrap so the year remains legible. Arbitrary application predicates can still disable every day in a month. Test custom restrictions with a keyboard.
 - **Attachments.** The [file workflow](../tests/file-dropzone.spec.ts) exercises keyboard selection, size and type errors, accessible descriptions, removal, cancellation and native multipart encoding. The client checks metadata only. Server validation and authorization belong to the application.
 
+## Dynamic forms and navigation
+
+- CheckboxGroup describes its error at the group and exposes the invalid state on the checkboxes. Both a callback and a bubbling change handler can synchronously submit. Test the first enabled checkbox as the validation target while toggling another box.
+- Inspect the committed form entries as well as the visible label when a choice is disabled or a draft is in progress. Repeat after reassignment to a different form. A disabled chip must have a disabled removal button.
+- With a virtual combobox, narrow the search until the highlighted result disappears, then broaden it. Check the active descendant, the committed ID and the actual submitted value. A DOM match alone can miss a popup that has lost its anchor.
+- For calendars, tighten both ends of the range independently. Confirm an enabled keyboard target, a matching month selector and an unchanged selection. Check [time-of-day behavior](integrations.md#partial-months-and-time-of-day) for bookings.
+- For DataTable, use Space on the page checkbox and individual rows. Check the mixed state, visible page summary and preservation of disabled or off-page selections. Test the status announcements manually with a screen reader before release.
+
 ## Performance and API review
 
 - **Large lists.** Opening 10,000 records at Project 6000 mounted 12 options. The configured customer search mounted seven at the top. These observations are specific to the examples. The tests bound rendered rows and validate the active option against the controlled list. Selection, filtering and data preparation still operate on the full array. Only use fixed-height rows when text fits.
@@ -89,15 +97,15 @@ Versions here describe the review. Recheck on upgrades.
 
 Prioritize additions that remove repeated application work and have a clear accessible interaction model. Keep server communication, validation schemas and app-specific permissions in integration examples.
 
-| Application task            | Available now                                             | Next improvement and acceptance criteria                                                                                                                              |
-| --------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sign-up and profile editing | Field, PasswordInput, CheckboxGroup, PinInput, TagInput   | Check a failed SvelteKit server action, group-level server errors, automatic focus placement and retry.                                                               |
-| Searching a directory       | Select, Combobox, AsyncCombobox, MultiSelect, VirtualList | Test server pagination, page replacement and authorization changes while preserving selected IDs. Revalidate permissions on submit.                                   |
-| Managing many records       | DataTable, Pagination, Toolbar                            | Controlled row selection keyed by record ID, page-independent state, an indeterminate header checkbox and explicit selection totals. Include a server-sorted example. |
-| Uploading documents         | FileInput, FileDropzone, Progress, Alert                  | A server integration with upload cancellation, per-file progress, permissions, content validation and retry.                                                          |
-| Onboarding and checkout     | Breadcrumbs, Field, Progress, Dialog                      | A stepper using an ordered list and `aria-current="step"`. Preserve data and focus the first error or next heading on navigation.                                     |
-| Dashboard navigation        | Sidebar, Drawer, NavigationMenu, Command                  | A responsive shell example with one active navigation landmark, dismissal on route changes, a skip link and focus restoration on cancellation.                        |
-| Scheduling                  | Calendar, range calendars, date and time pickers          | A booking example covering unavailable dates inside a range, translated controls and daylight saving boundaries.                                                      |
+| Application task            | Available now                                             | Next improvement and acceptance criteria                                                                                                       |
+| --------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sign-up and profile editing | Field, PasswordInput, CheckboxGroup, PinInput, TagInput   | Check a failed SvelteKit server action, group-level server errors, automatic focus placement and retry.                                        |
+| Searching a directory       | Select, Combobox, AsyncCombobox, MultiSelect, VirtualList | Test server pagination, page replacement and authorization changes while preserving selected IDs. Revalidate permissions on submit.            |
+| Managing many records       | DataTable with row selection and pagination, Toolbar      | Column visibility controls that retain focus and an example with a headless table adapter.                                                     |
+| Uploading documents         | FileInput, FileDropzone, Progress, Alert                  | A server integration with upload cancellation, per-file progress, permissions, content validation and retry.                                   |
+| Onboarding and checkout     | Breadcrumbs, Field, Progress, Dialog                      | A stepper using an ordered list and `aria-current="step"`. Preserve data and focus the first error or next heading on navigation.              |
+| Dashboard navigation        | Sidebar, Drawer, NavigationMenu, Command                  | A responsive shell example with one active navigation landmark, dismissal on route changes, a skip link and focus restoration on cancellation. |
+| Scheduling                  | Calendar, range calendars, date and time pickers          | A booking example covering unavailable dates inside a range, translated controls and daylight saving boundaries.                               |
 
 Tree views, resizable panels and carousels need specific use cases, keyboard specifications and touch testing before expanding the public API. A chart on the homepage is an example composition. It does not introduce a charting dependency in the library.
 
