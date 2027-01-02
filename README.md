@@ -1,6 +1,6 @@
 # Axiom UI
 
-A Svelte 5 component library with TypeScript declarations, optional CSS and a searchable catalog. Each of the 70 catalog entries pairs a live example with its source, key properties and interaction guidance.
+A Svelte 5 component library with TypeScript declarations, optional CSS and a searchable catalog. Each of the 71 catalog entries pairs a live example with its source, key properties and interaction guidance.
 
 **Preview status** · The package is available from this checkout. There is no npm release. The repository currently specifies `UNLICENSED`. The owner must choose distribution terms before third-party reuse.
 
@@ -67,11 +67,13 @@ Add `data-axiom` to your document's html element to scope compound styles, inclu
 
 For an individual Axiom component, use a direct default import such as `import Button from '@raohasham/axiom-ui/components/Button.svelte'`. This skips the main module graph in development. Compound families are available through the root or primitives entry.
 
-The package includes 38 Axiom components, 31 compound APIs backed by Bits UI and toast support from svelte-sonner. See the [component source](src/lib/components), [complete export list](src/lib/index.ts) and [examples](src/examples). Catalog code uses the internal `#lib` alias. The copy button in the catalog uses the installable package name.
+The package includes 39 Axiom components, 31 compound APIs backed by Bits UI and toast support from svelte-sonner. See the [component source](src/lib/components), [complete export list](src/lib/index.ts) and [examples](src/examples). Catalog code uses the internal `#lib` alias. The copy button in the catalog uses the installable package name.
 
 ## Working with large lists
 
-Pass `virtual` to Select, MultiSelect or Combobox to render a fixed-height window. Use `virtual={{ height: 288, rowHeight: 48, overscan: 3 }}` to customize it. Select supports a typed `selected` snippet for the trigger. MultiSelect uses removable choices and repeated form fields. The [integration guide](docs/integrations.md) covers keyboard behavior, dimensions and the cost of filtering.
+Pass `virtual` to Select, MultiSelect, Combobox or AsyncCombobox to render a fixed-height window. Use `virtual={{ height: 288, rowHeight: 48, overscan: 3 }}` to customize it. Select supports a typed `selected` snippet for the trigger. MultiSelect uses removable choices and repeated form fields. The [integration guide](docs/integrations.md) covers keyboard behavior, dimensions and the cost of filtering.
+
+For server searches, [AsyncCombobox](src/examples/AsyncCombobox.svelte) accepts a typed loader and aborts superseded queries. Try the failure and retry flow at `/components/async-combobox`. The [fetch example](docs/integrations.md#searching-a-remote-directory) covers saved selections, accessible feedback and server ranking.
 
 ## Verify a change
 

@@ -14,11 +14,17 @@ The library now includes Sidebar and MultiSelect, bringing the catalog to 70 exa
 
 The [review](docs/accessibility-review.md) records the baseline, findings, fixes, manual checks and remaining limitations. Use `npm run test:a11y` after building. Set `AXIOM_MATRIX=1` to include Firefox and WebKit in browser tests.
 
+## Remote search and hydration
+
+The [AsyncCombobox example](src/examples/AsyncCombobox.svelte) brings the catalog to 71 examples and 39 configured components. The [integration guide](docs/integrations.md#searching-a-remote-directory) demonstrates a typed fetch loader. The implementation uses Svelte's abort signal, discards stale responses, keeps the submitted ID independent of the result page, and supports optional fixed-row virtualization. Plain Combobox can display externally ranked options with `filter={false}`.
+
+The [remote search tests](tests/async-combobox.spec.ts) cover input composition, debounce, late successes and failures, Enter to retry, Escape, reopening the same query and clearing a required field. All four choice controls expose required state on the visible combobox. The consumer test inspects their server-rendered markup. Browser tests now wait for the layout to mount. A delayed-script test exercises the earlier WebKit date-range picker race.
+
 ## Next priorities
 
 1. **Expand form coverage.** Add a fixture using a real server action and a schema adapter. Check fieldset disabling, external form ownership, controlled reset semantics, server errors and failed submissions. Keep the repeated-name, required tag and composition tests passing. Keep dependencies out of the base entry.
 2. **Exercise each interaction family.** Add tests for nested menus in dialogs, focus restoration after removal, command search, disabled dates, date-range boundaries, non-English locale formatting, RTL and time zones. Include light, dark and forced-color modes. Give each component a failure-state example where applicable.
-3. **Improve collection controls.** Add an asynchronous combobox recipe with stale response cancellation and tests for replaced, reordered and partially loaded data. Profile filtering and large chip counts. Keep selection identity stable across reloads.
+3. **Improve collection controls.** Test remote searches with a real paginated endpoint, authorization changes and a query-cache adapter. Verify focus and selection across reordered or removed records and controlled resets. Profile filtering and large chip counts before adding a summary-only mode.
 4. **Extend data display.** Add table selection, pagination and accessible column visibility with a headless table adapter example. Preserve server sorting and add a paginated alternative to the virtual list.
 5. **Expand the catalog.** Prioritize a grouped checkbox field with a legend, an accessible file drop zone with a native picker, and a stepper for multi-page forms. Evaluate split panes and tree views for concrete application workflows before adding them. Document keyboard behavior and form support with each feature. Add them only when the demos and tests are ready.
 6. **Release readiness.** Automate the browser matrix alongside Chromium. Add CI with package and consumer builds, benchmark common imports, track gzip budgets, test minimum peer versions and complete manual assistive technology checks. Track upstream optional SvelteKit peer compatibility. Confirm naming and distribution rights with the owner before any release.

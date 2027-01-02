@@ -43,6 +43,12 @@ Prefer native form controls and validation when suitable. For widgets with custo
 - Keep editable text operations available, handle composition and cancellation, and provide a way to clear a search. Cover empty, disabled, filtered, replaced and reordered data. Check selection after submitting a form.
 - Keep descriptive, unique page titles and test focus when following a link or closing a portal. Consult [SvelteKit accessibility](https://svelte.dev/docs/kit/accessibility) for route announcements and focus management.
 
+## Asynchronous options and hydration
+
+- Read [`getAbortSignal()`](https://svelte.dev/docs/svelte/svelte#getAbortSignal) synchronously inside the effect that starts the request. Pass it to the loader and guard both success and failure paths for clients that ignore cancellation. Clean up debounce timers on rerun and destruction. Keep server rendering independent of client effects.
+- Treat returned arrays as immutable snapshots. Invalidate the previous list immediately on a query change so Enter cannot commit a stale row. Keep the submitted ID and selected label independent of the visible page. Defer queries during text composition.
+- Follow [Svelte testing guidance](https://svelte.dev/docs/svelte/testing). In browser tests use `visit` from `tests/visit.ts` for full page loads. The layout marks the main landmark on mount. Check prerendered content separately from interactive controls. Use a controlled clock to exercise slow and reordered responses.
+
 ## Definition of done
 
 Add the implementation or compound export, optional styles, a runnable src/examples file and a catalog entry with a description, key properties and interaction notes. Add a regression test for expected behavior. Run `npm run verify` from a clean install. Inspect the catalog in both themes and check keyboard-only operation. Record caveats and next priorities in ROADMAP.md.

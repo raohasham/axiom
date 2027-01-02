@@ -1,10 +1,10 @@
 # Axiom UI accessibility and engineering review
 
-**Baseline** [85aa4f8](https://github.com/raohasham/axiom/commit/85aa4f8). The original catalog had 68 examples. The expanded site has 70 component routes, a homepage, a catalog and four guides. The library remains a development preview. Real assistive technology testing, consumer integration and the distribution decision are still open.
+**Baseline** [85aa4f8](https://github.com/raohasham/axiom/commit/85aa4f8). The original catalog had 68 examples. The expanded site has 71 component routes, a homepage, a catalog and four guides. The library remains a development preview. Real assistive technology testing, consumer integration and the distribution decision are still open.
 
 ## Verification scope
 
-The Chromium audit passed 152 page and theme combinations across 76 prerendered pages. This includes page titles and narrow-layout checks. After improving open-state semantics, separate light and dark scans revisited quick search, both date pickers, the choice popups and empty results. All three engines exercised the 10,000-record selection workflows. These tests use simulated input and accessibility-tree assertions. Manual screen-reader and real device testing remain outstanding.
+The initial Chromium audit passed 152 page and theme combinations across 76 prerendered pages. This includes page titles and narrow-layout checks. After improving open-state semantics, separate light and dark scans revisited quick search, both date pickers, the choice popups and empty results. All three engines exercised the 10,000-record selection workflows. These tests use simulated input and accessibility-tree assertions. Manual screen-reader and real device testing remain outstanding.
 
 ## Findings addressed
 
@@ -24,6 +24,14 @@ A separate interactive pass opened overlays and empty search states. The two dat
 Axe also flags a best-practice landmark advisory for content portaled directly to the body, including open select menus and tooltip content. This needs contextual review with assistive technology. Applications can set a scoped portal target inside an appropriate landmark. Check clipping, stacking and modal isolation before changing the destination.
 
 The showcase skip link targets a focusable main landmark. Scroll padding accounts for the sticky header. The global shortcut ignores other modal tasks and IME composition. Sidebar preserves named links, the current page and toggle focus in its compact state.
+
+## Remote search and browser readiness
+
+The previous WebKit trace showed a key press reaching prerendered calendar markup before the application mounted. The browser suite now waits for a mount marker. A regression test holds back JavaScript, checks the original server-rendered trigger, then releases the scripts and opens the named dialog with Enter.
+
+The Bits UI hidden field carries native validation for named controls. Axiom also exposes required state on the visible Select, MultiSelect, Combobox and AsyncCombobox controls. The [consumer check](../tests/package-smoke.ts) verifies server output for all four. The [remote directory](../src/examples/AsyncCombobox.svelte) illustrates field errors, keyboard retry and a programmatic clear action with focus restoration. Typing alone does not satisfy a required selection.
+
+Remote requests can finish in any order. The [interaction tests](../tests/async-combobox.spec.ts) simulate a loader that ignores cancellation. A stale success or failure must leave current results alone. No stale option should remain active during debounce. Repeating an identical search after selection must start a fresh request. Review live announcements with assistive technology for abrupt status changes and slow responses.
 
 ## Performance and API review
 
@@ -49,21 +57,21 @@ Versions here describe the review. Recheck on upgrades.
 1. Install dependencies and browser engines with `npm ci` and `npx playwright install chromium firefox webkit`.
 2. Run `npm run verify` for formatting, Svelte diagnostics, unit tests, packaging, a consumer build, prerendering and Chromium tests.
 3. Run `npm run test:a11y` against the built site. It discovers all static HTML routes, checks both themes, route titles, 320px reflow and axe rules tagged for WCAG A and AA through 2.2 and best practices. Use `npm run test:a11y -- --reporter=html` to retain a report with incomplete-rule targets for manual review. Incomplete findings require judgment, including text over gradients and offscreen links.
-4. Run `AXIOM_MATRIX=1 npx playwright test selection navigation accessibility showcase` for the added workflows in Chromium, Firefox and WebKit. The open-list axe check runs in Chromium only. Use `AXIOM_MATRIX=1 npm run test:browser` for the entire suite in all three engines.
+4. Run `AXIOM_MATRIX=1 npx playwright test selection async-combobox navigation accessibility showcase` for the added workflows in Chromium, Firefox and WebKit. The open-list axe check runs in Chromium only. Use `AXIOM_MATRIX=1 npm run test:browser` for the entire suite in all three engines.
 
 ## Component priorities
 
 Prioritize additions that remove repeated application work and have a clear accessible interaction model. Keep server communication, validation schemas and app-specific permissions in integration examples.
 
-| Application task            | Available now                                      | Next improvement and acceptance criteria                                                                                                                                      |
-| --------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sign-up and profile editing | Field, PasswordInput, Checkbox, PinInput, TagInput | Grouped checkbox field with a real fieldset and legend, one group error, predictable reset, disabled propagation and repeated fields.                                         |
-| Searching a directory       | Select, Combobox, MultiSelect, VirtualList         | Remote Combobox example with abortable requests, keyboard selection during loading, status messages and a stale-response test. Avoid loading all records for remote searches. |
-| Managing many records       | DataTable, Pagination, Toolbar                     | Controlled row selection keyed by record ID, page-independent state, an indeterminate header checkbox and explicit selection totals. Include a server-sorted example.         |
-| Uploading documents         | FileInput, Progress, Alert                         | A file drop zone with an always-available keyboard picker, file-type and size errors, cancellation and a real multipart form.                                                 |
-| Onboarding and checkout     | Breadcrumbs, Field, Progress, Dialog               | A stepper using an ordered list and `aria-current="step"`. Preserve data and focus the first error or next heading on navigation.                                             |
-| Dashboard navigation        | Sidebar, Drawer, NavigationMenu, Command           | A responsive shell example with one active navigation landmark, dismissal on route changes, a skip link and focus restoration on cancellation.                                |
-| Scheduling                  | Calendar, range calendars, date and time pickers   | A booking example covering unavailable dates inside a range, translated controls and daylight saving boundaries.                                                              |
+| Application task            | Available now                                             | Next improvement and acceptance criteria                                                                                                                              |
+| --------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sign-up and profile editing | Field, PasswordInput, Checkbox, PinInput, TagInput        | Grouped checkbox field with a real fieldset and legend, one group error, predictable reset, disabled propagation and repeated fields.                                 |
+| Searching a directory       | Select, Combobox, AsyncCombobox, MultiSelect, VirtualList | Test server pagination, page replacement and authorization changes while preserving selected IDs. Revalidate permissions on submit.                                   |
+| Managing many records       | DataTable, Pagination, Toolbar                            | Controlled row selection keyed by record ID, page-independent state, an indeterminate header checkbox and explicit selection totals. Include a server-sorted example. |
+| Uploading documents         | FileInput, Progress, Alert                                | A file drop zone with an always-available keyboard picker, file-type and size errors, cancellation and a real multipart form.                                         |
+| Onboarding and checkout     | Breadcrumbs, Field, Progress, Dialog                      | A stepper using an ordered list and `aria-current="step"`. Preserve data and focus the first error or next heading on navigation.                                     |
+| Dashboard navigation        | Sidebar, Drawer, NavigationMenu, Command                  | A responsive shell example with one active navigation landmark, dismissal on route changes, a skip link and focus restoration on cancellation.                        |
+| Scheduling                  | Calendar, range calendars, date and time pickers          | A booking example covering unavailable dates inside a range, translated controls and daylight saving boundaries.                                                      |
 
 Tree views, resizable panels and carousels need specific use cases, keyboard specifications and touch testing before expanding the public API. A chart on the homepage is an example composition. It does not introduce a charting dependency in the library.
 
@@ -71,7 +79,7 @@ Tree views, resizable panels and carousels need specific use cases, keyboard spe
 
 - **Screen readers.** Test NVDA with Firefox, VoiceOver with Safari and TalkBack with Chrome. Confirm each label and value, selection count, filtered position, invalid draft message and removal announcement. Test Escape and focus restoration after a portal closes. Include empty and disabled collections. An axe pass cannot establish WCAG conformance.
 - **Real input and localization.** Verify long translated labels, RTL calendars, non-Latin composition, screen magnification, 200% text resizing, 400% browser zoom and touch scrolling on actual devices. The narrow viewport check alone does not exercise these conditions.
-- **Forms and data.** Add a SvelteKit action with server validation, external form ownership, disabled fieldsets and a failed submission. Exercise async response reordering, native reset alongside bound selection and large numbers of selected chips. Test before supporting variable-height virtualization.
+- **Forms and data.** Add a SvelteKit action with server validation, external form ownership, disabled fieldsets and a failed submission. Exercise native reset alongside bound selection and large numbers of selected chips. Test before supporting variable-height virtualization.
 - **Release engineering.** Capture bundle budgets, automate the browser matrix, test minimum peer versions and follow the transitive optional Kit peer mismatch described in [integrations](integrations.md). Distribution remains subject to owner-approved licensing and package publication.
 
 Use [WCAG 2.2](https://www.w3.org/TR/WCAG22/), [WAI-ARIA combobox guidance](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) and [listbox guidance](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/) when interpreting failures.

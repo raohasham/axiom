@@ -33,6 +33,7 @@ Axiom components use standard Svelte and have no dependency on SvelteKit routing
 | `NativeSelect`              | The operating system should provide the picker and form behavior | string             |
 | `Select`                    | Each option or the selected item needs custom markup             | string             |
 | `Combobox`                  | People need to type to narrow the choices                        | string             |
+| `AsyncCombobox`             | A remote service filters and ranks results                       | string             |
 | `MultiSelect`               | People can select several items and remove individual choices    | string array       |
 | `Select` from `/primitives` | The application owns all parts, groups and interactions          | single or multiple |
 
@@ -65,15 +66,66 @@ Use unique, nonempty string values. Axiom uses the empty string as the unselecte
 
 The default renders all options. Pass `virtual` to render a window of fixed 40px rows up to 240px high, with three extra rows per side. Pass an object to change those dimensions in CSS pixels. Use positive, finite dimensions. Overscan is a row count. Check text zoom, long localized labels and the smallest target device. Use ordinary rendering for wrapping content. The listbox stays mounted only while open by default.
 
-The active option stays in the DOM during pointer scrolling. A window includes at most `ceil(height / rowHeight) + 2 * overscan + 2` rows, allowing one partially visible row and one separate active option. The component still holds all records, and local filtering can scan all of them. For changing remote data, debounce upstream, cancel stale requests and keep selected records available. A large number of selected chips still requires one element per selection.
+The active option stays in the DOM during pointer scrolling. A window includes at most `ceil(height / rowHeight) + 2 * overscan + 2` rows, allowing one partially visible row and one separate active option. The component still holds all records, and local filtering can scan all of them. Use AsyncCombobox for remote searches. A large number of selected chips still requires one element per selection.
 
 Select and MultiSelect support arrows, Home, End, page keys and typeahead in the open list. Enter or Space selects. MultiSelect keeps the list open while toggling. In Combobox, Home and End edit text, Enter commits and Escape restores the last selection. Keep focus on the control. Provide field descriptions using `triggerProps` or `inputProps`. When overriding a trigger with a child snippet, forward the entire props object.
 
 For MultiSelect pass `summary` and `removeLabel` to translate messages and `chip` to customize selected content. Read repeated entries with `formData.getAll('favorite')`. An empty optional choice list submits no entries. To reset an application-controlled selection, update its bound value from the form owner. The Bits UI hidden input mirrors component state.
 
+## Searching a remote directory
+
+Use [AsyncCombobox](../src/examples/AsyncCombobox.svelte) when a service owns matching, permissions and ranking. The demo simulates slow and failed requests locally. The following example expects an application endpoint that returns an array of people with unique, nonempty string IDs.
+
+```svelte
+<script lang="ts">
+	import { AsyncCombobox, Field, type OptionLoader } from '@raohasham/axiom-ui';
+
+	type Person = { value: string; label: string; team: string };
+	let { initial }: { initial: Person } = $props();
+	let value = $derived(initial.value);
+
+	const search: OptionLoader<Person> = async (query, signal) => {
+		const params = new URLSearchParams({ q: query, limit: '50' });
+		const response = await fetch('/api/people?' + params, { signal });
+		if (!response.ok) throw new Error('Directory request failed');
+		const people: { id: string; name: string; team: string }[] = await response.json();
+		return people.map(({ id, name, team }) => ({ value: id, label: name, team }));
+	};
+</script>
+
+<Field label="Assignee" hint="Required. Enter at least two characters to search.">
+	{#snippet children(control)}
+		<AsyncCombobox
+			label="Assignee"
+			name="assignee"
+			required
+			load={search}
+			selectedItem={initial}
+			prompt="Enter at least two characters"
+			bind:value
+			inputProps={control}
+			minChars={2}
+			debounce={200}
+			virtual={{ rowHeight: 48, height: 240 }}
+		>
+			{#snippet option(person)}
+				<span>{person.label}</span><small>{person.team}</small>
+			{/snippet}
+		</AsyncCombobox>
+	{/snippet}
+</Field>
+```
+
+- **Loading.** The loader receives the trimmed query and an `AbortSignal`. By default the first character starts a 250 ms debounce. Set `minChars={0}` to request suggestions on open. Editing, closing, disabling or destroying the control cancels pending work. Pass the signal through to the HTTP or query client. A late result or error is ignored even when the client cannot cancel a request. Keep the loader reference stable.
+- **Identity.** Supply a matching `selectedItem` for server rendering or a value set by the application. The control retains the last chosen record and leaves the submitted ID unchanged during editing. Escape and Tab restore the committed label. Only the returned page is displayed, in the original order. Virtualization bounds DOM work for that page. Limit response sizes on the server. The control has no page cache or infinite scrolling.
+- **Events.** `onQueryChange` receives raw input, including composition drafts. `onValueChange` receives the committed string. `onItemChange` receives the record or `undefined` on deselection. Reselecting the current item keeps it by default. Use `allowDeselect` to let a user remove it. To clear from the form owner, set the bound value to the empty string and close any open popup.
+- **Accessible feedback.** The list marks loading with `aria-busy`. A separate live region announces the prompt, loading, results, no matches and failures. Use `prompt`, `loading`, `empty`, `loadError` and `resultsLabel(count)` to translate this feedback. Include the Enter retry instruction in custom error text. Handle diagnostics via `onLoadError(error, query)` and keep raw server errors out of the UI. Style the listbox using `[data-ax="options"][data-load-state]` with `idle`, `loading`, `ready` or `error` and the existing theme tokens.
+
+If an application already manages its own asynchronous query state, use `Combobox` with `filter={false}`, `onQueryChange`, `selectedItem` and `resultsLabel`. This preserves external ranking. The application owns cancellation, busy feedback and clearing stale rows in this setup.
+
 ## Form libraries and server actions
 
-Use `name`, `required`, `form`, `disabled`, native events and value bindings directly for native widgets. The Field snippet gives the control its label ID, error flag and description IDs. For Select pass these into `triggerProps`, for Combobox into `inputProps`. Keep the component's required label consistent with the visible text.
+Use `name`, `required`, `form`, `disabled`, native events and value bindings directly for native widgets. The Field snippet gives the control its label ID, error flag and description IDs. Use `triggerProps` on Select or MultiSelect and `inputProps` on Combobox or AsyncCombobox. Supply both `name` and `required` at the root for native validation of committed values. The visible control exposes `aria-required` and the named hidden field participates in form submission. Keep the component's required label consistent with the visible text.
 
 ```svelte
 <script lang="ts">
