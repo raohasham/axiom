@@ -13,6 +13,7 @@
 		required,
 		empty = 'No results',
 		triggerProps,
+		form,
 		contentProps,
 		portalProps,
 		virtual,
@@ -35,6 +36,7 @@
 
 <Select.Trigger
 	{...triggerProps}
+	form={form ?? triggerProps?.form}
 	bind:ref
 	aria-label={label}
 	aria-required={required || triggerProps?.['aria-required']}

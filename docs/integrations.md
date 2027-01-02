@@ -151,6 +151,17 @@ If an application already manages its own asynchronous query state, use `Combobo
 
 Use `name`, `required`, `form`, `disabled`, native events and value bindings directly for native widgets. The Field snippet gives the control its label ID, error flag and description IDs. Use `triggerProps` on Select or MultiSelect and `inputProps` on Combobox or AsyncCombobox. Supply both `name` and `required` at the root for native validation of committed values. The visible control exposes `aria-required` and the named hidden field participates in form submission. Keep the component's required label consistent with the visible text.
 
+To place a control outside its form or inside a different form, set `form` to the target form's ID on Select, MultiSelect, Combobox or AsyncCombobox. The visible control and its validation and submission fields follow that ID together, including after reassignment. A top-level `form` takes precedence over `triggerProps.form` or `inputProps.form`. The part-level settings also work on their own. A missing target ID leaves the control unassociated, as in HTML. Use the root `name` for the selected ID and leave `inputProps.name` unset so a search draft never becomes a second entry.
+
+```svelte
+<form id="trip" method="post">
+	<button type="submit">Save trip</button>
+</form>
+
+<Select form="trip" name="manager" label="Manager" items={people} required />
+<MultiSelect form="trip" name="traveler" label="Travelers" items={people} />
+```
+
 ```svelte
 <script lang="ts">
 	import { Field, Input } from '@raohasham/axiom-ui';

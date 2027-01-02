@@ -72,6 +72,7 @@
 		}
 		return letters.filter((item) => item.label.startsWith(query));
 	}
+	let destination = $state('travel');
 	let ready = $state(false);
 	onMount(() => {
 		ready = true;
@@ -249,3 +250,45 @@
 <button onclick={() => (saving = !saving)}>Toggle saving</button>
 <span id="events">{events}</span>
 <span id="request" data-aborted={aborted}>{loading ? 'loading' : 'idle'}</span>
+
+<form id="travel"></form>
+<form id="alternate"></form>
+<form id="container">
+	<Select
+		label="Manager"
+		name="manager"
+		required
+		items={letters}
+		triggerProps={{ form: destination }}
+		{virtual}
+	/>
+	<MultiSelect
+		label="People"
+		name="people"
+		required
+		items={letters}
+		triggerProps={{ form: destination }}
+		{virtual}
+	/>
+	<Combobox
+		label="Agent"
+		name="agent"
+		required
+		items={letters}
+		inputProps={{ form: destination }}
+		{virtual}
+	/>
+</form>
+<AsyncCombobox
+	label="Directory entry"
+	name="directory"
+	required
+	load={lookup}
+	debounce={0}
+	form={destination}
+	inputProps={{ form: 'container' }}
+	{virtual}
+/>
+<button onclick={() => (destination = destination === 'travel' ? 'alternate' : 'travel')}>
+	Move choices
+</button>

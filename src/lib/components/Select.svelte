@@ -1,4 +1,5 @@
 <script lang="ts" generics="T extends Option">
+	import ExternalChoice from '../internal/ExternalChoice.svelte';
 	import { blocked, watchChoiceForm } from '../internal/choice-form.js';
 	import VisuallyHidden from './VisuallyHidden.svelte';
 	import { Select } from 'bits-ui';
@@ -13,6 +14,8 @@
 		open = $bindable(false),
 		items,
 		label,
+		form,
+		name,
 		placeholder = 'Select…',
 		selected: renderSelected,
 		selectedItem,
@@ -27,6 +30,7 @@
 		...rest
 	}: SelectProps<T> = $props();
 	// Keep arbitrary application metadata out of the DOM and primitive state.
+	let owner = $derived(form ?? triggerProps?.form ?? undefined);
 	let options = $derived(items.map(({ label, value, disabled }) => ({ label, value, disabled })));
 	let selected = $derived(
 		items.find((item) => item.value === value) ??
@@ -59,7 +63,14 @@
 	}
 </script>
 
-<Select.Root {...rest} type="single" items={options} bind:value={() => submitted, commit} bind:open>
+<Select.Root
+	{...rest}
+	name={owner === undefined ? name : undefined}
+	type="single"
+	items={options}
+	bind:value={() => submitted, commit}
+	bind:open
+>
 	<SelectParts
 		bind:ref
 		{open}
@@ -68,6 +79,7 @@
 		{label}
 		required={rest.required}
 		{empty}
+		form={owner}
 		triggerProps={missing
 			? {
 					...triggerProps,
@@ -90,4 +102,15 @@
 				: (selected?.label ?? placeholder)}{/if}
 	</SelectParts>
 </Select.Root>
+{#if owner !== undefined}
+	<ExternalChoice
+		form={owner}
+		{name}
+		value={submitted}
+		required={rest.required}
+		disabled={rest.disabled}
+		control={ref}
+		autocomplete={rest.autocomplete}
+	/>
+{/if}
 <VisuallyHidden id={availabilityId} aria-live="polite">{missing ? unavailable : ''}</VisuallyHidden>

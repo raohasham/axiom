@@ -1,4 +1,5 @@
 <script lang="ts" generics="T extends Option">
+	import ExternalChoice from '../internal/ExternalChoice.svelte';
 	import { blocked, watchChoiceForm } from '../internal/choice-form.js';
 	import { Select } from 'bits-ui';
 	import type { MultiSelectProps, Option } from '../types.js';
@@ -12,6 +13,7 @@
 		open = $bindable(false),
 		items,
 		label,
+		form,
 		name,
 		placeholder = 'Select…',
 		summary = (values) => values.length + ' selected',
@@ -27,6 +29,7 @@
 		...rest
 	}: MultiSelectProps<T> = $props();
 
+	let owner = $derived(form ?? triggerProps?.form ?? undefined);
 	let options = $derived(items.map(({ value, label, disabled }) => ({ value, label, disabled })));
 	let byValue = $derived(new Map(items.map((item) => [item.value, item])));
 	let selected = $derived(value.map((key) => ({ key, item: byValue.get(key) })));
@@ -59,7 +62,7 @@
 <div data-ax="multi-select">
 	<Select.Root
 		{...rest}
-		name={value.length || rest.required ? name : undefined}
+		name={owner === undefined && (value.length || rest.required) ? name : undefined}
 		type="multiple"
 		items={options}
 		bind:open
@@ -77,6 +80,7 @@
 			{empty}
 			{contentProps}
 			{portalProps}
+			form={owner}
 			triggerProps={{ ...triggerProps, 'aria-describedby': descriptionIds }}
 			choose={toggle}
 			loop={rest.loop}
@@ -85,6 +89,17 @@
 			{value.length ? summary(value) : placeholder}
 		</SelectParts>
 	</Select.Root>
+	{#if owner !== undefined}
+		<ExternalChoice
+			form={owner}
+			{name}
+			{value}
+			required={rest.required}
+			disabled={rest.disabled}
+			control={ref}
+			autocomplete={rest.autocomplete}
+		/>
+	{/if}
 	<VisuallyHidden id={description} role="status">
 		{value.length ? summary(value) : placeholder}
 	</VisuallyHidden>
@@ -95,6 +110,7 @@
 					{#if item && chip}{@render chip(item)}{:else}{item?.label ?? key}{/if}
 					<button
 						type="button"
+						form={owner}
 						aria-label={removeLabel(item?.label ?? key)}
 						disabled={rest.disabled || item?.disabled}
 						onclick={() => toggle(key)}

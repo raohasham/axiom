@@ -1,4 +1,5 @@
 <script lang="ts" generics="T extends Option">
+	import ExternalChoice from '../internal/ExternalChoice.svelte';
 	import { blocked, watchChoiceForm } from '../internal/choice-form.js';
 	import { Combobox } from 'bits-ui';
 	import VisuallyHidden from './VisuallyHidden.svelte';
@@ -13,6 +14,8 @@
 		open = $bindable(false),
 		items,
 		label,
+		form,
+		name,
 		placeholder,
 		empty = 'No results',
 		unavailable = 'Selection unavailable',
@@ -31,6 +34,7 @@
 		...rest
 	}: ComboboxProps<T> = $props();
 	// Keep arbitrary application metadata out of the DOM and primitive state.
+	let owner = $derived(form ?? inputProps?.form ?? undefined);
 	let options = $derived(items.map(({ label, value, disabled }) => ({ label, value, disabled })));
 	// A new editing session also resets the draft when a parent controls open.
 	let draft = $derived<{ text?: string } | null>(open ? {} : null);
@@ -81,6 +85,7 @@
 
 <Combobox.Root
 	{...rest}
+	name={owner === undefined ? name : undefined}
 	type="single"
 	items={options}
 	inputValue={display}
@@ -91,6 +96,7 @@
 >
 	<Combobox.Input
 		{...inputProps}
+		form={owner}
 		bind:ref
 		aria-label={label}
 		aria-invalid={missing || inputProps?.['aria-invalid']}
@@ -160,4 +166,14 @@
 		</Combobox.Content>
 	</Combobox.Portal>
 </Combobox.Root>
+{#if owner !== undefined}
+	<ExternalChoice
+		form={owner}
+		{name}
+		value={submitted}
+		required={rest.required}
+		disabled={rest.disabled}
+		control={ref}
+	/>
+{/if}
 <VisuallyHidden id={availabilityId} aria-live="polite">{missing ? unavailable : ''}</VisuallyHidden>

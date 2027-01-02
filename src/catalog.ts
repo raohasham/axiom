@@ -214,6 +214,7 @@ export const catalog = [
 		api: [
 			['items', 'readonly T[] where T extends Option', 'required'],
 			['label', 'string', 'required'],
+			['form', 'owner form ID', 'nearest form'],
 			['bind:value', 'string', 'empty'],
 			['bind:open', 'boolean', 'false'],
 			['option', 'Snippet of item and selected', 'optional'],
@@ -386,6 +387,7 @@ export const catalog = [
 		api: [
 			['load', '(query, signal) => Promise<readonly T[]>', 'required'],
 			['label', 'string', 'required'],
+			['form', 'owner form ID', 'nearest form'],
 			['bind:value / bind:open', 'string / boolean', 'empty / false'],
 			['selectedItem', 'T matching the saved value', 'optional'],
 			['debounce', 'milliseconds', '250'],
@@ -412,6 +414,7 @@ export const catalog = [
 		api: [
 			['items', 'readonly T[] where T extends Option', 'required'],
 			['label', 'string', 'required'],
+			['form', 'owner form ID', 'nearest form'],
 			['bind:value', 'string', 'empty'],
 			['filter', 'false or (item, query) => boolean', 'substring'],
 			['allowDeselect', 'boolean', 'false'],
@@ -776,6 +779,7 @@ export const catalog = [
 		api: [
 			['items', 'readonly T[] where T extends Option', 'required'],
 			['label', 'string', 'required'],
+			['form', 'owner form ID', 'nearest form'],
 			['bind:value', 'string[]', 'empty'],
 			['bind:open', 'boolean', 'false'],
 			['name', 'string', 'optional'],

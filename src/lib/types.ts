@@ -65,6 +65,8 @@ export type VirtualOptions = {
 export type SelectParts<T extends Option> = {
 	items: readonly T[];
 	label: string;
+	/** Form ID for the visible control and its submitted value. Overrides the part's form. */
+	form?: string;
 	placeholder?: string;
 	triggerProps?: Select.TriggerProps;
 	empty?: string;
@@ -97,6 +99,8 @@ export type ComboboxProps<T extends Option = Option> = Omit<
 > & {
 	items: readonly T[];
 	label: string;
+	/** Form ID for the visible control and its submitted value. Overrides the part's form. */
+	form?: string;
 	placeholder?: string;
 	inputProps?: Omit<Combobox.InputProps, 'child' | 'defaultValue' | 'ref'>;
 	contentProps?: Combobox.ContentProps;
