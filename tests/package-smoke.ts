@@ -144,6 +144,11 @@ try {
 		assert.ok(html.includes(content), content);
 	assert.doesNotMatch(fixture, /private-team|jo@example\.invalid/);
 	assert.match(fixture, /data-explicit="kept"/);
+	if (process.argv.includes('--sizes')) {
+		file('bundle-sizes.mjs', readFileSync(join(root, 'tests/bundle-sizes.mjs'), 'utf8'));
+		const { measure } = await import(pathToFileURL(join(cwd, 'bundle-sizes.mjs')).href);
+		await measure();
+	}
 	if (process.argv.includes('--browser')) {
 		const template = readFileSync(join(cwd, 'dist/index.html'), 'utf8');
 		file(

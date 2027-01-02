@@ -86,15 +86,16 @@ npm run verify
 
 To use a system browser instead, set `CHROMIUM_PATH` to its executable. The browser suite serves a production build on loopback port 4173. The package test installs a temporary Vite consumer from the generated archive, checks types and builds for both client and server. It requires registry access or a populated npm cache.
 
-| Command                | Purpose                                                                      |
-| ---------------------- | ---------------------------------------------------------------------------- |
-| `npm run check`        | Strict TypeScript and Svelte diagnostics, including warnings                 |
-| `npm run lint`         | Formatting across the project                                                |
-| `npm test`             | Collection algorithms and edge cases                                         |
-| `npm run package`      | Svelte source, declarations, CSS and package validation                      |
-| `npm run test:package` | Package and consume the tarball in a separate Vite project                   |
-| `npm run build`        | Prerender the catalog and all detail routes                                  |
-| `npm run test:browser` | Keyboard, focus, forms, mobile navigation, hydration and selected axe checks |
+| Command                           | Purpose                                                                           |
+| --------------------------------- | --------------------------------------------------------------------------------- |
+| `npm run check`                   | Strict TypeScript and Svelte diagnostics, including warnings                      |
+| `npm run lint`                    | Formatting across the project                                                     |
+| `npm test`                        | Collection algorithms and edge cases                                              |
+| `npm run package`                 | Svelte source, declarations, CSS and package validation                           |
+| `npm run test:package -- --sizes` | Build isolated examples and check that simple controls exclude Bits UI and toasts |
+| `npm run test:package`            | Package and consume the tarball in a separate Vite project                        |
+| `npm run build`                   | Prerender the catalog and all detail routes                                       |
+| `npm run test:browser`            | Keyboard, focus, forms, mobile navigation, hydration and selected axe checks      |
 
 Run `npm run test:a11y` after building for a separate audit of every static route in both themes and a 320px reflow check. For additional browser engines, install them with `npx playwright install firefox webkit` and run `AXIOM_MATRIX=1 npm run test:browser`. See the [accessibility and engineering review](docs/accessibility-review.md) for limitations and manual checks.
 
