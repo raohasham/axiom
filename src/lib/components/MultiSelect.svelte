@@ -8,7 +8,7 @@
 
 	const description = $props.id();
 	let {
-		ref = $bindable(),
+		ref: forwardedRef = $bindable(),
 		value: boundValue = $bindable(),
 		open = $bindable(false),
 		items,
@@ -29,6 +29,13 @@
 		...rest
 	}: MultiSelectProps<T> = $props();
 
+	// Keep the mounted anchor independent of optional props. On older Svelte
+	// versions a parent spread update can reset an unbound ref to undefined.
+	let ref = $state.raw<HTMLButtonElement | null>(null);
+	function attachControl(node: HTMLButtonElement | null) {
+		ref = node;
+		forwardedRef = node;
+	}
 	let value = $derived(boundValue ?? []);
 	let disabled = $derived(!!(rest.disabled || triggerProps?.disabled));
 	let owner = $derived(form ?? triggerProps?.form ?? undefined);
@@ -72,7 +79,7 @@
 		bind:value={() => value, commit}
 	>
 		<SelectParts
-			bind:ref
+			bind:ref={() => ref, attachControl}
 			{value}
 			{open}
 			{items}

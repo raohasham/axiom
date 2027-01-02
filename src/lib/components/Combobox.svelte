@@ -9,7 +9,7 @@
 
 	const availabilityId = $props.id();
 	let {
-		ref = $bindable(),
+		ref: forwardedRef = $bindable(),
 		value: boundValue = $bindable(),
 		open = $bindable(false),
 		items,
@@ -36,6 +36,13 @@
 		...rest
 	}: ComboboxProps<T> = $props();
 	// Keep arbitrary application metadata out of the DOM and primitive state.
+	// Keep the mounted anchor independent of optional props. On older Svelte
+	// versions a parent spread update can reset an unbound ref to undefined.
+	let ref = $state.raw<HTMLInputElement | null>(null);
+	function attachControl(node: HTMLInputElement | null) {
+		ref = node;
+		forwardedRef = node;
+	}
 	let value = $derived(boundValue ?? '');
 	let disabled = $derived(!!(rest.disabled || inputProps?.disabled));
 	let owner = $derived(form ?? inputProps?.form ?? undefined);
@@ -116,7 +123,7 @@
 		{...inputProps}
 		defaultValue={undefined}
 		form={owner}
-		bind:ref={() => ref ?? null, (node) => (ref = node)}
+		bind:ref={() => ref, attachControl}
 		aria-label={label}
 		aria-invalid={missing || inputProps?.['aria-invalid']}
 		aria-describedby={missing

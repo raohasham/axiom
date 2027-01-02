@@ -26,7 +26,10 @@ async function active(control: Locator, label: string) {
 					return null;
 				const row = target.getBoundingClientRect();
 				const view = parent.getBoundingClientRect();
-				return row.top >= view.top - 1 && row.bottom <= view.bottom + 1
+				return row.top >= view.top - 1 &&
+					row.bottom <= view.bottom + 1 &&
+					row.top >= 0 &&
+					row.bottom <= window.innerHeight
 					? target.textContent?.trim()
 					: null;
 			})
