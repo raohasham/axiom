@@ -1,14 +1,11 @@
 <script lang="ts">
-	import type { ElementProps } from '../types.js';
+	import type { LeafProps } from '../types.js';
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		orientation = 'horizontal',
 		decorative = false,
 		...rest
-	}: ElementProps<
-		'div',
-		{ orientation?: 'vertical' | 'horizontal'; decorative?: boolean }
-	> = $props();
+	}: LeafProps<'div', { orientation?: 'vertical' | 'horizontal'; decorative?: boolean }> = $props();
 </script>
 
 <div

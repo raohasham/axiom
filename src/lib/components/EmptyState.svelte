@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import type { ElementProps } from '../types.js';
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		heading,
 		description,
 		icon,

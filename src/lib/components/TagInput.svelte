@@ -2,10 +2,10 @@
 	import { onFormReset } from '../internal/form-reset.js';
 	import { untrack } from 'svelte';
 	import VisuallyHidden from './VisuallyHidden.svelte';
-	import type { ElementProps } from '../types.js';
+	import type { LeafProps } from '../types.js';
 	const issueId = $props.id();
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		value = $bindable([]),
 		name,
 		required,
@@ -20,7 +20,7 @@
 		announce = (tag, action) => (action === 'add' ? tag + ' added' : tag + ' removed'),
 		removeLabel = (tag) => 'Remove ' + tag,
 		...rest
-	}: ElementProps<
+	}: LeafProps<
 		'input',
 		{
 			label: string;

@@ -3,7 +3,7 @@
 	import { onFormReset } from '../internal/form-reset.js';
 	import type { ElementProps } from '../types.js';
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		value = $bindable(),
 		children,
 		onchange,

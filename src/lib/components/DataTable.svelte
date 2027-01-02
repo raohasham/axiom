@@ -4,7 +4,7 @@
 	import { pageWindow, updateSelection } from '../internal/table.js';
 
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		rows,
 		columns,
 		rowKey,

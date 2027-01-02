@@ -1,10 +1,10 @@
 <script lang="ts">
-	import type { ElementProps } from '../types.js';
+	import type { LeafProps } from '../types.js';
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		checked = $bindable(),
 		...rest
-	}: ElementProps<'input', { type?: never; checked?: boolean }> = $props();
+	}: LeafProps<'input', { type?: never; checked?: boolean }> = $props();
 </script>
 
 <input {...rest} type="checkbox" role="switch" bind:this={ref} bind:checked data-ax="switch" />

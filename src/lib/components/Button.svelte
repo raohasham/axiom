@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { ButtonProps } from '../types.js';
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		variant = 'primary',
 		size = 'md',
 		loading = false,

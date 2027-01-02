@@ -4,7 +4,7 @@
 	const uid = $props.id();
 	type Control = { id: string; 'aria-invalid'?: boolean; 'aria-describedby'?: string };
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		controlId = uid,
 		label,
 		hint,

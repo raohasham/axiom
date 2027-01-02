@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { ElementProps, Tone } from '../types.js';
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		tone = 'neutral',
 		dot = false,
 		children,

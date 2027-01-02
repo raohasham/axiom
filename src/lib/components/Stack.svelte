@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { ElementProps } from '../types.js';
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		direction = 'column',
 		gap = '0.75rem',
 		align,

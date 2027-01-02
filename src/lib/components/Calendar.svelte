@@ -15,7 +15,7 @@
 		nextProps?: Calendar.NextButtonProps;
 	};
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		value = $bindable(),
 		placeholder = $bindable(),
 		onPlaceholderChange,
@@ -51,7 +51,7 @@
 	bind:value
 	bind:placeholder={() => bounded, (next) => (placeholder = next && constrain(next))}
 	onPlaceholderChange={(next) => onPlaceholderChange?.(constrain(next))}
-	bind:ref
+	bind:ref={() => ref ?? null, (node) => (ref = node)}
 	data-ax="calendar"
 >
 	{#snippet children({ months, weekdays })}

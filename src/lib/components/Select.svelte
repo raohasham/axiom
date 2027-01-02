@@ -9,8 +9,8 @@
 
 	const availabilityId = $props.id();
 	let {
-		ref = $bindable(null),
-		value = $bindable(''),
+		ref = $bindable(),
+		value: boundValue = $bindable(),
 		open = $bindable(false),
 		items,
 		label,
@@ -30,6 +30,7 @@
 		...rest
 	}: SelectProps<T> = $props();
 	// Keep arbitrary application metadata out of the DOM and primitive state.
+	let value = $derived(boundValue ?? '');
 	let disabled = $derived(!!(rest.disabled || triggerProps?.disabled));
 	let owner = $derived(form ?? triggerProps?.form ?? undefined);
 	let options = $derived(items.map(({ label, value, disabled }) => ({ label, value, disabled })));
@@ -53,7 +54,7 @@
 	// Both the Bits UI binding and the virtual renderer commit through this gate.
 	function commit(next: string) {
 		if (blocked(ref, disabled)) return;
-		value = next;
+		boundValue = next;
 		onValueChange?.(next);
 	}
 	function choose(next: string) {

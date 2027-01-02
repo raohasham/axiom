@@ -6,7 +6,7 @@
 	import type { Option, SelectParts } from '../types.js';
 	import VirtualOptions from './VirtualOptions.svelte';
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		open,
 		value,
 		items,
@@ -38,7 +38,7 @@
 <Select.Trigger
 	{...triggerProps}
 	form={form ?? triggerProps?.form}
-	bind:ref
+	bind:ref={() => ref ?? null, (node) => (ref = node)}
 	aria-label={label}
 	aria-required={required || triggerProps?.['aria-required']}
 	data-ax="select"

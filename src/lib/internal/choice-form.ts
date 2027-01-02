@@ -9,7 +9,7 @@ type Control = HTMLInputElement | HTMLButtonElement;
 
 // A portal does not inherit disabled state from the fieldset around its trigger.
 // Check at dispatch too, since an interaction can precede mutation delivery.
-export function blocked(node: Control | null, disabled?: boolean) {
+export function blocked(node: Control | null | undefined, disabled?: boolean) {
 	return disabled || node?.matches(':disabled');
 }
 

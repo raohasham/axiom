@@ -1,15 +1,15 @@
 <script lang="ts">
-	import type { ElementProps, Size } from '../types.js';
+	import type { LeafProps, Size } from '../types.js';
 	import Avatar from './Avatar.svelte';
 	type Person = { id: string; name: string; src?: string; fallback?: string };
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		people,
 		limit = 4,
 		size = 'md',
 		label,
 		...rest
-	}: ElementProps<
+	}: LeafProps<
 		'div',
 		{ people: readonly Person[]; limit?: number; size?: Size; label: string }
 	> = $props();

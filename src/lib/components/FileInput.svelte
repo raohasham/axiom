@@ -1,10 +1,10 @@
 <script lang="ts">
-	import type { ElementProps } from '../types.js';
+	import type { LeafProps } from '../types.js';
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		files = $bindable(),
 		...rest
-	}: ElementProps<'input', { type?: never; value?: never; files?: FileList }> = $props();
+	}: LeafProps<'input', { type?: never; value?: never; files?: FileList }> = $props();
 </script>
 
 <input {...rest} type="file" bind:this={ref} bind:files data-ax="file" />

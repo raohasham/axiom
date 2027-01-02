@@ -2,7 +2,7 @@
 	import Input from './Input.svelte';
 	import type { ComponentProps } from 'svelte';
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		value = $bindable(),
 		visible = $bindable(false),
 		showLabel = 'Show password',

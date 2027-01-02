@@ -1,14 +1,14 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import type { ElementProps } from '../types.js';
+	import type { LeafProps } from '../types.js';
 	type Crumb = { href: string; label: string };
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		items,
 		label = 'Breadcrumb',
 		link,
 		...rest
-	}: ElementProps<
+	}: LeafProps<
 		'nav',
 		{ items: readonly Crumb[]; label?: string; link?: Snippet<[Crumb]> }
 	> = $props();

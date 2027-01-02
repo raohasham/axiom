@@ -1,5 +1,13 @@
 # Integrating Axiom UI
 
+## Bindings and content
+
+A component can own its state when you omit a prop. For two-way bindings, give the parent a defined initial value whenever the component declares a fallback. Svelte rejects an explicit undefined binding to a prop with a fallback. Use `$state('')` for empty IDs, `$state(false)` for open flags and `$state<string[]>([])` for TagInput, CheckboxGroup and MultiSelect. Select, MultiSelect, Combobox and AsyncCombobox can also display an empty selection while their value binding is undefined.
+
+DOM refs can start undefined or null. Use `let save = $state<HTMLButtonElement>()` or `let save = $state<HTMLButtonElement | null>(null)` with `<Button bind:ref={save}>Save</Button>`. Access the node after mount, for example with `save?.focus()` in an event handler. Account for the ref clearing when conditional content unmounts.
+
+Button and Field render children. Components that manage all of their own content reject a children snippet. Use named snippets such as `DataTable.empty` for a custom empty state.
+
 ## Choose the right layer
 
 Axiom components use standard Svelte and have no dependency on SvelteKit routing. Bits UI handles interaction patterns such as focus containment, roving tabindex, dismissal and positioning. Axiom exposes its compound parts directly where that composition is useful. The [Bits UI child snippet](https://bits-ui.com/docs/child-snippet) can wrap an Axiom button without creating nested interactive elements.

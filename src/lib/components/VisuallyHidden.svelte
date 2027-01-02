@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { ElementProps } from '../types.js';
-	let { ref = $bindable(null), children, ...rest }: ElementProps<'span'> = $props();
+	let { ref = $bindable(), children, ...rest }: ElementProps<'span'> = $props();
 </script>
 
 <span {...rest} bind:this={ref} data-ax="visually-hidden">{@render children?.()}</span>

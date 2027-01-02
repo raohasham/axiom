@@ -5,7 +5,7 @@
 
 	const uid = $props.id();
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		files = $bindable(),
 		id = uid,
 		label,

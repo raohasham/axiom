@@ -4,13 +4,13 @@
 		Extract<Slider.RootProps, { type: 'multiple' }>,
 		'type' | 'children' | 'child' | 'value'
 	> & { labels: [string, string]; value: [number, number] };
-	let { ref = $bindable(null), value = $bindable(), labels, ...rest }: Props = $props();
+	let { ref = $bindable(), value = $bindable(), labels, ...rest }: Props = $props();
 </script>
 
 <Slider.Root
 	{...rest}
 	type="multiple"
-	bind:ref
+	bind:ref={() => ref ?? null, (node) => (ref = node)}
 	bind:value={() => value, (v) => (value = [v[0], v[1]])}
 	data-ax="slider"
 >

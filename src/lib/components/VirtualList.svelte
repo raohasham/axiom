@@ -15,7 +15,7 @@
 		}
 	>;
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		items,
 		itemKey,
 		label,

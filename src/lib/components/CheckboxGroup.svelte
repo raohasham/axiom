@@ -5,7 +5,7 @@
 
 	const id = $props.id();
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		items,
 		legend,
 		value = $bindable([]),

@@ -1,12 +1,12 @@
 <script lang="ts">
-	import type { ElementProps } from '../types.js';
+	import type { LeafProps } from '../types.js';
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		value = $bindable(),
 		rows = 4,
 		autosize = false,
 		...rest
-	}: ElementProps<'textarea', { value?: string; autosize?: boolean }> = $props();
+	}: LeafProps<'textarea', { value?: string; autosize?: boolean }> = $props();
 </script>
 
 <textarea

@@ -8,8 +8,8 @@
 
 	const description = $props.id();
 	let {
-		ref = $bindable(null),
-		value = $bindable([]),
+		ref = $bindable(),
+		value: boundValue = $bindable(),
 		open = $bindable(false),
 		items,
 		label,
@@ -29,6 +29,7 @@
 		...rest
 	}: MultiSelectProps<T> = $props();
 
+	let value = $derived(boundValue ?? []);
 	let disabled = $derived(!!(rest.disabled || triggerProps?.disabled));
 	let owner = $derived(form ?? triggerProps?.form ?? undefined);
 	let options = $derived(items.map(({ value, label, disabled }) => ({ value, label, disabled })));
@@ -50,7 +51,7 @@
 	// Both the Bits UI binding and the virtual renderer commit through this gate.
 	function commit(next: string[]) {
 		if (blocked(ref, disabled)) return;
-		value = next;
+		boundValue = next;
 		onValueChange?.(next);
 	}
 	function toggle(key: string) {

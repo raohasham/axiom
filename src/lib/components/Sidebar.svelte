@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import type { ElementProps, SidebarItem } from '../types.js';
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		label,
 		items,
 		current,

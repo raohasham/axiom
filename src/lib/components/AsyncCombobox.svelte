@@ -4,9 +4,9 @@
 	import Combobox from './Combobox.svelte';
 
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		open = $bindable(false),
-		value = $bindable(''),
+		value = $bindable(),
 		load,
 		allowDeselect = false,
 		debounce = 250,

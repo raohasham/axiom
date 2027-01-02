@@ -1,10 +1,10 @@
 <script lang="ts">
-	import type { ElementProps } from '../types.js';
+	import type { LeafProps } from '../types.js';
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		value = $bindable(),
 		...rest
-	}: ElementProps<'input', { type?: never; value?: number }> = $props();
+	}: LeafProps<'input', { type?: never; value?: number }> = $props();
 </script>
 
 <input

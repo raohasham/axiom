@@ -1,12 +1,12 @@
 <script lang="ts">
-	import type { ElementProps } from '../types.js';
+	import type { LeafProps } from '../types.js';
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		label,
 		value,
 		max = 100,
 		...rest
-	}: ElementProps<'progress', { label: string; value?: number; max?: number }> = $props();
+	}: LeafProps<'progress', { label: string; value?: number; max?: number }> = $props();
 </script>
 
 <progress {...rest} bind:this={ref} aria-label={label} data-ax="progress" {value} {max}></progress>

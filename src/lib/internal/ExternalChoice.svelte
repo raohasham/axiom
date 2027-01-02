@@ -15,7 +15,7 @@
 		value: string | string[];
 		disabled?: boolean;
 		required?: boolean;
-		control: HTMLInputElement | HTMLButtonElement | null;
+		control: HTMLInputElement | HTMLButtonElement | null | undefined;
 		autocomplete?: HTMLInputAttributes['autocomplete'];
 	} = $props();
 </script>

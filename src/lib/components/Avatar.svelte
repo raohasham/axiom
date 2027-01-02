@@ -2,7 +2,7 @@
 	import { Avatar } from 'bits-ui';
 	import type { Size } from '../types.js';
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		name,
 		src,
 		size = 'md',
@@ -27,7 +27,14 @@
 	);
 </script>
 
-<Avatar.Root {...rest} bind:ref data-ax="avatar" data-size={size} role="img" aria-label={name}>
+<Avatar.Root
+	{...rest}
+	bind:ref={() => ref ?? null, (node) => (ref = node)}
+	data-ax="avatar"
+	data-size={size}
+	role="img"
+	aria-label={name}
+>
 	{#if src}<Avatar.Image {...imageProps} {src} alt="" />{/if}
 	<Avatar.Fallback>{fallback ?? initials}</Avatar.Fallback>
 </Avatar.Root>

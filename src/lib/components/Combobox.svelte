@@ -9,8 +9,8 @@
 
 	const availabilityId = $props.id();
 	let {
-		ref = $bindable(null),
-		value = $bindable(''),
+		ref = $bindable(),
+		value: boundValue = $bindable(),
 		open = $bindable(false),
 		items,
 		label,
@@ -36,6 +36,7 @@
 		...rest
 	}: ComboboxProps<T> = $props();
 	// Keep arbitrary application metadata out of the DOM and primitive state.
+	let value = $derived(boundValue ?? '');
 	let disabled = $derived(!!(rest.disabled || inputProps?.disabled));
 	let owner = $derived(form ?? inputProps?.form ?? undefined);
 	let options = $derived(items.map(({ label, value, disabled }) => ({ label, value, disabled })));
@@ -86,7 +87,7 @@
 			if (!next) dismiss();
 			return;
 		}
-		value = next;
+		boundValue = next;
 		onValueChange?.(next);
 		// The primitive keeps its draft open on a toggle. Match virtual clearing.
 		if (!next && allowDeselect) dismiss();
@@ -115,7 +116,7 @@
 		{...inputProps}
 		defaultValue={undefined}
 		form={owner}
-		bind:ref
+		bind:ref={() => ref ?? null, (node) => (ref = node)}
 		aria-label={label}
 		aria-invalid={missing || inputProps?.['aria-invalid']}
 		aria-describedby={missing

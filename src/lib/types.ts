@@ -13,6 +13,11 @@ export type ElementProps<Tag extends keyof SvelteHTMLElements, Props = {}> = Omi
 	Props & {
 		ref?: HTMLElementTagNameMap[Tag & keyof HTMLElementTagNameMap] | null;
 	};
+// Wrappers that own their contents must not silently accept snippets.
+export type LeafProps<Tag extends keyof SvelteHTMLElements, Props = {}> = ElementProps<
+	Tag,
+	Props & { children?: never }
+>;
 export type ButtonProps = ElementProps<
 	'button',
 	{
@@ -73,7 +78,7 @@ export type TablePagination = {
 	summary?: (page: number, pages: number) => string;
 };
 
-export type DataTableProps<T, K extends string | number = string | number> = ElementProps<
+export type DataTableProps<T, K extends string | number = string | number> = LeafProps<
 	'table',
 	{
 		caption: string;

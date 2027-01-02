@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { ElementProps } from '../types.js';
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		min = '14rem',
 		gap = '1rem',
 		children,

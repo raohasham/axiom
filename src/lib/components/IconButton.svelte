@@ -2,7 +2,7 @@
 	import type { ButtonProps } from '../types.js';
 	import Button from './Button.svelte';
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		label,
 		variant = 'ghost',
 		...rest

@@ -1,5 +1,7 @@
 <script lang="ts">
 	import {
+		Button,
+		Input,
 		Calendar,
 		NumberInput,
 		NativeSelect,
@@ -129,6 +131,15 @@
 		{ label: 'Bravo', value: 'c' }
 	];
 	let confirmed = $state('');
+	let refsMounted = $state(true);
+	let buttonRef = $state<HTMLButtonElement>();
+	let inputRef = $state<HTMLInputElement | null>(null);
+	let choiceRef = $state<HTMLButtonElement>();
+	let comboRef = $state<HTMLInputElement>();
+	let initialChoice = $state<string>();
+	let initialQuery = $state<string>();
+	let initialGroup = $state<string[]>();
+	let showing = $state(false);
 </script>
 
 <div data-ready={ready}>
@@ -605,3 +616,31 @@
 	/>
 	<span id="confirmed">{confirmed}</span>
 </form>
+
+<section aria-label="Binding lifecycle">
+	{#if refsMounted}
+		<Button bind:ref={buttonRef}>Save settings</Button>
+		<Input aria-label="Setting" bind:ref={inputRef} />
+		<Select
+			label="Setting choice"
+			items={letters}
+			bind:value={initialChoice}
+			bind:ref={choiceRef}
+			bind:open={showing}
+		/>
+		<Combobox
+			label="Setting lookup"
+			items={letters}
+			bind:value={initialQuery}
+			bind:ref={comboRef}
+		/>
+		<MultiSelect label="Setting list" items={letters} bind:value={initialGroup} />
+	{/if}
+	<button onclick={() => buttonRef?.focus()}>Focus save</button>
+	<button onclick={() => choiceRef?.focus()}>Focus choice</button>
+	<button onclick={() => (refsMounted = !refsMounted)}>Toggle controls</button>
+	<span id="ref-count">{[buttonRef, inputRef, choiceRef, comboRef].filter(Boolean).length}</span>
+	<span id="ref-values">
+		{initialChoice ?? '-'}/{initialQuery ?? '-'}/{initialGroup?.join() ?? '-'}
+	</span>
+</section>

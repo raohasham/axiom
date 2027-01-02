@@ -1,12 +1,12 @@
 <script lang="ts">
-	import type { ElementProps } from '../types.js';
+	import type { LeafProps } from '../types.js';
 	let {
-		ref = $bindable(null),
+		ref = $bindable(),
 		width = '100%',
 		height = '1em',
 		circle = false,
 		...rest
-	}: ElementProps<'span', { width?: string; height?: string; circle?: boolean }> = $props();
+	}: LeafProps<'span', { width?: string; height?: string; circle?: boolean }> = $props();
 </script>
 
 <span
