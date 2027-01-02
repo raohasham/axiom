@@ -60,16 +60,18 @@
 					)
 				)}
 				<Calendar.Heading data-part="hidden-heading" />
-				<Calendar.MonthSelect
-					{...monthProps}
-					months={options.months}
-					disabled={rest.disabled || monthProps?.disabled || !options.months.length}
-				/>
-				<Calendar.YearSelect
-					{...yearProps}
-					years={options.years?.length === 0 ? [cursor.year] : options.years}
-					disabled={rest.disabled || yearProps?.disabled || options.years?.length === 0}
-				/>
+				<div data-part="date-selects">
+					<Calendar.MonthSelect
+						{...monthProps}
+						months={options.months}
+						disabled={rest.disabled || monthProps?.disabled || !options.months.length}
+					/>
+					<Calendar.YearSelect
+						{...yearProps}
+						years={options.years?.length === 0 ? [cursor.year] : options.years}
+						disabled={rest.disabled || yearProps?.disabled || options.years?.length === 0}
+					/>
+				</div>
 			{:else}<Calendar.Heading />{/if}
 			<Calendar.NextButton {...nextProps}>›</Calendar.NextButton>
 		</Calendar.Header>

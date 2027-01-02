@@ -544,9 +544,16 @@
 			block-size: 1px;
 			overflow: hidden;
 		}
+		& [data-ax='calendar'] [data-part='date-selects'] {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: center;
+			gap: 0.375rem;
+			min-inline-size: 0;
+		}
 		& [data-ax='calendar'] select {
-			min-width: 0;
-			max-width: 45%;
+			flex-shrink: 0;
+			max-inline-size: 100%;
 			padding: 0.25rem;
 			min-height: 2rem;
 			border-radius: calc(var(--ax-radius) * 0.8);
