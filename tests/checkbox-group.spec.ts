@@ -20,7 +20,9 @@ test('checkbox group validates the group once, submits repeated names and resets
 	await demo.getByText('Apply').press('Enter');
 	await expect(email).toBeFocused();
 	await expect(group.getByRole('alert')).toHaveText('Select at least one option.');
-	await expect(group).toHaveAttribute('aria-invalid', 'true');
+	await expect(group).toHaveAccessibleDescription(/Select at least one option/);
+	await expect(email).toHaveAttribute('aria-invalid', 'true');
+	await expect(app).toHaveAttribute('aria-invalid', 'true');
 	if (browserName === 'chromium') {
 		const violations = (
 			await new AxeBuilder({ page })

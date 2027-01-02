@@ -28,9 +28,11 @@
 	let selected = $derived(new Set(value));
 	let first = $derived(items.findIndex((item) => !item.disabled));
 	let inactive = $derived(disabled || first < 0);
-	let missing = $derived(
-		required && !inactive && !items.some((item) => !item.disabled && selected.has(item.value))
-	);
+	let validationTarget: HTMLInputElement | undefined;
+	function isMissing(keys: ReadonlySet<string>) {
+		return required && !inactive && !items.some((item) => !item.disabled && keys.has(item.value));
+	}
+	let missing = $derived(isMissing(selected));
 	let attempted = $state(false);
 	let message = $derived(error || (attempted && missing ? requiredMessage : ''));
 	let description = $derived(
@@ -40,6 +42,8 @@
 	);
 
 	function update(next: string[]) {
+		// Both a binding setter and a bubbling change handler can submit synchronously.
+		validationTarget?.setCustomValidity(isMissing(new Set(next)) ? requiredMessage : '');
 		value = next;
 		onValueChange?.(next);
 	}
@@ -51,8 +55,12 @@
 	}
 	// A native required attribute on each checkbox would require every choice.
 	function validate(input: HTMLInputElement) {
+		validationTarget = input;
 		input.setCustomValidity(missing ? requiredMessage : '');
-		return () => input.setCustomValidity('');
+		return () => {
+			if (validationTarget === input) validationTarget = undefined;
+			input.setCustomValidity('');
+		};
 	}
 </script>
 
@@ -63,7 +71,7 @@
 	{form}
 	disabled={inactive}
 	aria-describedby={description}
-	aria-invalid={message ? true : rest['aria-invalid']}
+	data-invalid={message ? true : undefined}
 	data-ax="checkbox-group"
 	data-orientation={orientation}
 >

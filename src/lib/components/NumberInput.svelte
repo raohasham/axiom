@@ -7,4 +7,10 @@
 	}: ElementProps<'input', { type?: never; value?: number }> = $props();
 </script>
 
-<input {...rest} type="number" bind:this={ref} bind:value data-ax="input" />
+<input
+	{...rest}
+	type="number"
+	bind:this={ref}
+	bind:value={() => value, (next) => (value = next ?? undefined)}
+	data-ax="input"
+/>

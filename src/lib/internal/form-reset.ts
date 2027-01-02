@@ -1,6 +1,6 @@
 // Listen above the form so changing the control's form attribute stays supported.
 export function onFormReset(
-	node: HTMLFieldSetElement | HTMLInputElement | HTMLButtonElement,
+	node: HTMLFieldSetElement | HTMLInputElement | HTMLButtonElement | HTMLSelectElement,
 	restore: () => void
 ) {
 	const root = node.getRootNode();

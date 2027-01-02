@@ -304,3 +304,9 @@ npm install --save-dev --save-exact csstype@3.1.3 @types/node@24.19.5
 If the consumer restricts `compilerOptions.types`, include `node` alongside its existing entries. The Vite fixture uses `["vite/client", "node"]`. Newer csstype releases can lack aliases referenced upstream, including `BlockOverflow`. Review this compatibility setup when updating Bits UI. Axiom does not import Node APIs into browser components.
 
 Run `npm run test:package -- --browser` to exercise both a client mount and hydration from the packed library. The fixture uses port 4174 and the project Playwright configuration. `npm run verify` includes this check.
+
+### Native form compatibility
+
+`NumberInput` yields `undefined` when cleared and preserves zero. `NativeSelect` reads the string submitted by the browser, even when an option was written with a numeric value. Use unique string values and mark the reset default with `selected`.
+
+The packed consumer compiles every component for client and server and treats compiler warnings as failures. Run `npm run test:package -- --minimum --browser` to repeat the consumer suite on the exact minimum Svelte peer version.

@@ -7,6 +7,9 @@ import { strict as assert } from 'node:assert';
 
 const root = process.cwd();
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+const minimum = process.argv.includes('--minimum')
+	? pkg.peerDependencies.svelte.replace(/^\^/, '')
+	: undefined;
 const cwd = mkdtempSync(join(tmpdir(), 'axiom-consumer-'));
 function run(
 	command: string,
@@ -41,12 +44,15 @@ try {
 			type: 'module',
 			dependencies: {
 				...Object.fromEntries(deps.map((key) => [key, pkg.devDependencies[key]])),
+				...(minimum ? { svelte: minimum } : {}),
 				csstype: '3.1.3',
 				[pkg.name]: 'file:./' + archive
 			}
 		})
 	);
 	run('npm', ['install', '--prefer-offline', '--no-audit', '--no-fund', '--ignore-scripts']);
+	file('compiler.ts', readFileSync(join(root, 'tests/compiler.ts'), 'utf8'));
+	run('node', ['compiler.ts', ...(minimum ? [minimum] : [])]);
 	file(
 		'tsconfig.json',
 		JSON.stringify({

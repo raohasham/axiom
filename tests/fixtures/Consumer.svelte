@@ -1,5 +1,7 @@
 <script lang="ts">
 	import {
+		NumberInput,
+		NativeSelect,
 		DataTable,
 		Avatar,
 		AvatarGroup,
@@ -98,6 +100,13 @@
 	onMount(() => {
 		ready = true;
 	});
+	let quantity = $state<number>();
+	let count = $state('1');
+	let documents = $state<FileList>();
+	let canceled = $state(false);
+	let autoForm: HTMLFormElement;
+	let notifications = $state<string[]>([]);
+	let bubble = $state(false);
 </script>
 
 <div data-ready={ready}>
@@ -413,3 +422,65 @@
 </DataTable>
 <span id="task-state">{ids.join(',')}/{editsToRows}</span>
 <button onclick={() => (emptyBatch = !emptyBatch)}>Filter tasks</button>
+
+<form id="numbers">
+	<NumberInput name="quantity" aria-label="Quantity" bind:value={quantity} />
+	<span id="quantity">{String(quantity)}</span>
+	<NativeSelect aria-label="Count" name="count" bind:value={count}>
+		<option value="">None</option>
+		<option value="1" selected>One</option>
+		<option value={2}>Two</option>
+	</NativeSelect>
+	<span id="count">{typeof count}/{count}</span>
+	<button
+		type="button"
+		onclick={() => {
+			count = '2';
+			quantity = 14;
+		}}
+	>
+		Set numbers
+	</button>
+	<button type="reset">Reset numbers</button>
+</form>
+<form
+	id="duplicates"
+	onreset={(event) => {
+		if (canceled) event.preventDefault();
+	}}
+>
+	<FileDropzone
+		label="Supporting files"
+		name="documents"
+		multiple
+		maxBytes={4}
+		bind:files={documents}
+	/>
+	<span id="documents">{documents?.length ?? 0}</span>
+	<button type="button" onclick={() => (canceled = !canceled)}>Toggle reset prevention</button>
+	<button type="reset">Reset files</button>
+</form>
+<form
+	id="autosave"
+	bind:this={autoForm}
+	onchange={() => {
+		if (bubble) autoForm.requestSubmit();
+	}}
+	onsubmit={(event) => {
+		event.preventDefault();
+		notifications.push(new FormData(autoForm).getAll('topic').join(','));
+	}}
+>
+	<CheckboxGroup
+		legend="Autosave topics"
+		name="topic"
+		items={letters}
+		required
+		value={['b']}
+		onValueChange={() => {
+			if (!bubble) autoForm.requestSubmit();
+		}}
+	/>
+	<output>{JSON.stringify(notifications)}</output>
+	<button type="button" onclick={() => (bubble = true)}>Use bubbling change</button>
+</form>

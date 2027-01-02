@@ -31,6 +31,16 @@
 	let attempted = $state(false);
 	let rejected = $state(false);
 	let entries = $derived(Array.from(files ?? []));
+	// Use an occurrence key for repeated references in one FileList. The
+	// original File stays the key for ordinary rows across additions/removals.
+	let rows = $derived.by(() => {
+		const seen = new Set<File>();
+		return entries.map((item) => {
+			const key = seen.has(item) ? {} : item;
+			seen.add(item);
+			return { item, key };
+		});
+	});
 	let limit = $derived(rest.multiple ? maxFiles : 1);
 	function validationMessage(current: readonly File[]) {
 		if (error) return error;
@@ -53,9 +63,14 @@
 
 	function observeReset(node: HTMLInputElement) {
 		return onFormReset(node, () => {
+			// Older Svelte versions can empty the same FileList in place.
+			const empty = new DataTransfer().files;
+			node.files = empty;
+			files = empty;
 			attempted = false;
 			rejected = false;
 			dragging = false;
+			validateEvent(node);
 		});
 	}
 
@@ -149,7 +164,7 @@
 	{#if message}<small id={uid + '-error'} role="alert">{message}</small>{/if}
 	{#if entries.length}
 		<ul>
-			{#each entries as item, index (item)}
+			{#each rows as { item, key }, index (key)}
 				<li>
 					<span>
 						{#if file}{@render file(item, index)}{:else}{item.name}{/if}
