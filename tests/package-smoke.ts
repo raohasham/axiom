@@ -85,12 +85,12 @@ try {
  <Field label="Name">{#snippet children(props)}<Input {...props} bind:value name="name"/>{/snippet}</Field>
  <DataTable {rows} {columns} rowKey={item=>item.id} caption="People"/>
  <Sidebar items={[{href:'/',label:'Home'}]} label="Workspace"/>
- <MultiSelect items={choices} virtual label="Choices">{#snippet chip(item)}{item.id.toFixed(0)}{/snippet}</MultiSelect>
- <Combobox items={choices} {virtual} label="Search"/>
- <AsyncCombobox {load} selectedItem={choices[0]} value="yes" {virtual} label="Directory" name="id">
+ <MultiSelect required items={choices} virtual label="Choices">{#snippet chip(item)}{item.id.toFixed(0)}{/snippet}</MultiSelect>
+ <Combobox required items={choices} {virtual} label="Search"/>
+ <AsyncCombobox required {load} selectedItem={choices[0]} value="yes" {virtual} label="Directory" name="id">
   {#snippet option(item)}{item.id.toFixed(0)}{/snippet}
  </AsyncCombobox>
- <Select label="Choice" items={choices} virtual>{#snippet option(item)}{item.id.toFixed(0)}{/snippet}</Select>
+ <Select required label="Choice" items={choices} virtual>{#snippet option(item)}{item.id.toFixed(0)}{/snippet}</Select>
  <Tabs.Root value="one"><Tabs.List aria-label="Views"><Tabs.Trigger value="one">One</Tabs.Trigger></Tabs.List><Tabs.Content value="one">Details</Tabs.Content></Tabs.Root>`
 	);
 	file(
@@ -109,6 +109,9 @@ try {
 	run('npm', ['exec', '--', 'vite', 'build']);
 	run('npm', ['exec', '--', 'vite', 'build', '--ssr', 'server.ts', '--outDir', 'server']);
 	const { html } = await import(pathToFileURL(join(cwd, 'server/server.js')).href);
+	const controls = html.match(/<(?:button|input)\b[^>]*role="combobox"[^>]*>/g) ?? [];
+	assert.equal(controls.length, 4);
+	for (const control of controls) assert.match(control, /aria-required="true"/);
 	for (const content of [
 		'Alex',
 		'Rao',

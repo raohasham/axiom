@@ -72,6 +72,7 @@
 		{...inputProps}
 		bind:ref
 		aria-label={label}
+		aria-required={rest.required || inputProps?.['aria-required']}
 		{placeholder}
 		data-ax="input"
 		onkeydown={(event) => {

@@ -83,8 +83,20 @@ test('cancels pending edits and ignores late results even if the loader ignores 
 	const { input, list, status, demo, entry } = await directory(page, true);
 	await demo.getByLabel('Fail next search').check();
 	await page.clock.pauseAt(new Date('2026-02-02T12:05:00Z'));
+	// Firefox's fill() completes its own composition. Keep this edit uncommitted.
+	await input.focus();
 	await input.dispatchEvent('compositionstart');
-	await input.fill('Design');
+	await input.evaluate((element: HTMLInputElement) => {
+		element.value = 'Design';
+		element.dispatchEvent(
+			new InputEvent('input', {
+				bubbles: true,
+				data: 'Design',
+				inputType: 'insertCompositionText',
+				isComposing: true
+			})
+		);
+	});
 	await page.clock.runFor(500);
 	await expect(demo.getByLabel('Fail next search')).toBeChecked();
 	await input.dispatchEvent('compositionend');
@@ -139,4 +151,32 @@ test('remote error and loaded states have accessible markup', async ({ page, bro
 			)
 			.toEqual([]);
 	}
+});
+
+test('a required remote field validates only committed records and lets the form owner clear it', async ({
+	page
+}) => {
+	const { demo, input, status, entry } = await directory(page);
+	const valid = () =>
+		demo.locator('form').evaluate((el) => (el as HTMLFormElement).checkValidity());
+	await expect(input).toHaveAttribute('aria-required', 'true');
+	await demo.getByRole('button', { name: 'Clear assignee' }).click();
+	await expect(input).toBeFocused();
+	await expect(input).toHaveValue('');
+	await expect(input).toHaveAccessibleDescription(/Choose an assignee/);
+	await expect(input).toHaveAttribute('aria-invalid', 'true');
+	await input.fill('Ari');
+	await expect(status).toHaveText('1 result');
+	expect(await valid()).toBe(false);
+	expect(await entry()).toEqual(['']);
+	await input.press('Enter');
+	await expect(input).toHaveValue('Ari Kim');
+	expect(await valid()).toBe(true);
+	await expect(input).not.toHaveAttribute('aria-invalid', 'true');
+	expect(await entry()).toEqual(['a3']);
+	await input.fill('Ari');
+	await expect(status).toHaveText('1 result');
+	await input.press('Enter');
+	await expect(input).toHaveValue('Ari Kim');
+	expect(await entry()).toEqual(['a3']);
 });

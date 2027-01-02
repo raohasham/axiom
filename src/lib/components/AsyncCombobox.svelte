@@ -8,6 +8,7 @@
 		open = $bindable(false),
 		value = $bindable(''),
 		load,
+		allowDeselect = false,
 		debounce = 250,
 		minChars = 1,
 		selectedItem,
@@ -28,12 +29,12 @@
 	// Keep only the committed record. A partial page must never change the form value.
 	let picked = $state.raw<T>();
 	let selection = $derived(selectedItem?.value === value ? selectedItem : picked);
-	let query = $derived(open ? '' : undefined);
+	// Read the closed state too. Reopening with the same search must start a fresh request.
+	let term = $derived(open ? '' : undefined);
 	let composing = $state(false);
 	let attempt = $state(0);
-	let term = $derived(query?.trim() ?? '');
 	let request = $derived(
-		open && !rest.disabled && !composing && term.length >= minChars
+		term !== undefined && !rest.disabled && !composing && term.length >= minChars
 			? { term, load, debounce, attempt }
 			: null
 	);
@@ -75,13 +76,14 @@
 	bind:ref
 	bind:open
 	bind:value
+	{allowDeselect}
 	items={rows}
 	selectedItem={selection}
 	filter={false}
 	empty={message}
 	{resultsLabel}
 	onQueryChange={(text) => {
-		query = text;
+		term = text.trim();
 		onQueryChange?.(text);
 	}}
 	onValueChange={(next) => {

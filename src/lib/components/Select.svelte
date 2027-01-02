@@ -43,6 +43,7 @@
 		{value}
 		{items}
 		{label}
+		required={rest.required}
 		{empty}
 		{triggerProps}
 		{contentProps}

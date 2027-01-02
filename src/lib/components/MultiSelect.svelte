@@ -55,6 +55,7 @@
 			{open}
 			{items}
 			{label}
+			required={rest.required}
 			{option}
 			{virtual}
 			{empty}

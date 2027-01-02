@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { AsyncCombobox, Checkbox, Field, Stack } from '#lib';
+	import { AsyncCombobox, Button, Checkbox, Field, Stack } from '#lib';
 
 	const people = [
 		{ value: 'm1', label: 'Mina Park', team: 'Design' },
@@ -8,6 +8,7 @@
 		{ value: 'j4', label: 'Jo Evans', team: 'Support' },
 		{ value: 'd5', label: 'Dani Silva', team: 'Design' }
 	];
+	let input = $state<HTMLInputElement | null>(null);
 	let value = $state(people[0].value);
 	let virtual = $state(false);
 	let failNext = $state(false);
@@ -27,11 +28,17 @@
 
 <form style="width:min(100%,19rem)" onsubmit={(event) => event.preventDefault()}>
 	<Stack>
-		<Field label="Assignee" hint="Search by name or team. Try “Support” or “Design”.">
+		<Field
+			label="Assignee"
+			hint="Required. Search by name or team. Try “Support” or “Design”."
+			error={value ? undefined : 'Choose an assignee from the results.'}
+		>
 			{#snippet children(control)}
 				<AsyncCombobox
 					label="Assignee"
 					name="assignee"
+					required
+					bind:ref={input}
 					load={search}
 					selectedItem={people[0]}
 					bind:value
@@ -50,5 +57,16 @@
 		</Field>
 		<label><Checkbox bind:checked={virtual} /> Virtualize options</label>
 		<label><Checkbox bind:checked={failNext} /> Fail next search</label>
+		<Button
+			variant="outline"
+			size="sm"
+			disabled={!value}
+			onclick={() => {
+				value = '';
+				input?.focus();
+			}}
+		>
+			Clear assignee
+		</Button>
 	</Stack>
 </form>

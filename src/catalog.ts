@@ -366,6 +366,7 @@ export const catalog = [
 			['selectedItem', 'T matching the saved value', 'optional'],
 			['debounce', 'milliseconds', '250'],
 			['minChars', 'number, 0 to load on open', '1'],
+			['allowDeselect / required', 'boolean', 'false'],
 			['prompt / loading / empty / loadError', 'string', 'English messages'],
 			['resultsLabel', '(count) => string', 'English count'],
 			['onQueryChange / onValueChange', '(text) => void', 'optional'],

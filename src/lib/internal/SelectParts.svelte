@@ -10,6 +10,7 @@
 		value,
 		items,
 		label,
+		required,
 		empty = 'No results',
 		triggerProps,
 		contentProps,
@@ -22,6 +23,7 @@
 		children
 	}: SelectParts<T> & {
 		open: boolean;
+		required?: boolean;
 		value: string | string[];
 		choose: (value: string) => void;
 		loop?: boolean;
@@ -35,6 +37,7 @@
 	{...triggerProps}
 	bind:ref
 	aria-label={label}
+	aria-required={required || triggerProps?.['aria-required']}
 	data-ax="select"
 	onkeydown={(event) => {
 		triggerProps?.onkeydown?.(event);
