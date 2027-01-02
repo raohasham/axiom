@@ -66,12 +66,12 @@ Run `npm run test:package -- --sizes` to reproduce the [isolated builds](../test
 | Static HTML button in Svelte                    |                 10,346 | No               |
 | Axiom Button, named import                      |                 18,394 | No               |
 | Axiom Button, component subpath                 |                 18,394 | No               |
-| Axiom NativeSelect                              |                 18,427 | No               |
+| Axiom NativeSelect                              |                 18,476 | No               |
 | Bits UI Select with trigger, portal and options |                 51,898 | Yes              |
-| Axiom Select                                    |                 55,830 | Yes              |
-| Axiom Calendar                                  |                 40,113 | Yes              |
+| Axiom Select                                    |                 56,008 | Yes              |
+| Axiom Calendar                                  |                 40,180 | Yes              |
 
-These are whole application sizes. Shared code makes the marginal cost in an existing application different. The raw select is a smaller feature set. Its roughly 3.8 KiB gap to Axiom Select includes differences in markup, virtualization, form handling and Svelte helpers. No example included Sonner. The import check fails if simple controls start including the interaction library or if any sample pulls in toast code.
+These are whole application sizes. Shared code makes the marginal cost in an existing application different. The raw select is a smaller feature set. Its roughly 4.0 KiB gap to Axiom Select includes differences in markup, virtualization, form handling and Svelte helpers. No example included Sonner. The import check fails if simple controls start including the interaction library or if any sample pulls in toast code.
 
 Use NativeSelect for straightforward platform menus and Select for rich option content or keyboard navigation across a virtual collection. Keep the shared focus and positioning implementation while measuring actual use. A Chromium run of the 10,000-project demo mounted 9–13 options during Home, 100 Down presses and End. This measures DOM size. Profile initialization, filtering and scrolling on representative devices before drawing latency conclusions.
 
