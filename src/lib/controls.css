@@ -217,6 +217,11 @@
 		}
 	}
 	[data-ax='tags'] {
+		& [data-part='error'] {
+			flex-basis: 100%;
+			color: var(--ax-danger);
+			overflow-wrap: anywhere;
+		}
 		display: flex;
 		align-items: center;
 		gap: 0.4rem;

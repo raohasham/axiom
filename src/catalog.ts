@@ -1069,6 +1069,8 @@ export const catalog = [
 			['name', 'string', 'optional'],
 			['limit', 'number', 'unlimited'],
 			['pattern', 'HTML pattern for each trimmed tag', 'optional'],
+			['minlength', 'minimum length after trimming', 'optional'],
+			['minLengthMessage', '(minimum) => string', 'English message'],
 			['required / requiredMessage', 'boolean / string', 'false / English'],
 			['announce', '(tag, action) => string', 'English'],
 			['onValueChange', 'callback', 'optional']

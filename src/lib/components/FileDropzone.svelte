@@ -21,6 +21,7 @@
 		ondragover,
 		ondragleave,
 		ondrop,
+		oninput,
 		onchange,
 		oninvalid,
 		...rest
@@ -31,15 +32,19 @@
 	let rejected = $state(false);
 	let entries = $derived(Array.from(files ?? []));
 	let limit = $derived(rest.multiple ? maxFiles : 1);
-	let problem = $derived(fileProblem(entries, rest.accept, limit, maxBytes));
-	let message = $derived(
-		error ||
-			(problem
-				? formatProblem(problem)
-				: attempted && rest.required && !entries.length
-					? requiredMessage
-					: '')
-	);
+	function validationMessage(current: readonly File[]) {
+		if (error) return error;
+		const problem = fileProblem(current, rest.accept, limit, maxBytes);
+		if (problem) return formatProblem(problem);
+		return attempted && rest.required && !current.length ? requiredMessage : '';
+	}
+	let message = $derived(validationMessage(entries));
+
+	// Native handlers can call requestSubmit before Svelte flushes bindings
+	// or attachments. Validate the files belonging to this event immediately.
+	function validateEvent(node: HTMLInputElement) {
+		node.setCustomValidity(validationMessage(Array.from(node.files ?? [])));
+	}
 	let description = $derived(
 		[rest['aria-describedby'], uid + '-prompt', hint && uid + '-hint', message && uid + '-error']
 			.filter(Boolean)
@@ -104,7 +109,12 @@
 				oninvalid?.(event);
 				if (!event.defaultPrevented) attempted = true;
 			}}
+			oninput={(event) => {
+				validateEvent(event.currentTarget);
+				oninput?.(event);
+			}}
 			onchange={(event) => {
+				validateEvent(event.currentTarget);
 				rejected = false;
 				onchange?.(event);
 			}}

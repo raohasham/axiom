@@ -37,3 +37,44 @@ for (const path of ['/', '/ssr.html']) {
 		expect(errors).toEqual([]);
 	});
 }
+
+for (const key of ['Enter', ',']) {
+	test(
+		'TagInput enforces minimum length on trimmed first and subsequent tags via ' + key,
+		async ({ page }) => {
+			await page.goto('/ssr.html');
+			await expect(page.locator('[data-ready=true]')).toBeVisible();
+			const form = page.locator('#minimum');
+			const input = form.getByRole('textbox');
+			const count = form.locator('[data-count]');
+			const values = () =>
+				form.evaluate((el: HTMLFormElement) => new FormData(el).getAll('topics'));
+			const valid = () => form.evaluate((el: HTMLFormElement) => el.checkValidity());
+			await input.pressSequentially('ab');
+			expect(await input.evaluate((el: HTMLInputElement) => el.validity.tooShort)).toBe(true);
+			await input.press(key);
+			expect(await values()).toEqual([]);
+			await expect(input).toHaveValue('ab');
+			await expect(count).toHaveText('0');
+			await expect(form.getByRole('status')).toContainText('3');
+			expect(await valid()).toBe(false);
+			await input.pressSequentially('c');
+			await input.press(key);
+			expect(await values()).toEqual(['abc']);
+			await expect(count).toHaveText('1');
+			expect(await valid()).toBe(true);
+			await input.pressSequentially(' xy ');
+			await input.press(key);
+			await expect(input).toHaveValue(' xy ');
+			await expect(count).toHaveText('1');
+			expect(await values()).toEqual(['abc']);
+			expect(await valid()).toBe(false);
+			await input.fill('');
+			expect(await valid()).toBe(true);
+			await input.pressSequentially(' xyz ');
+			await input.press(key);
+			expect(await values()).toEqual(['abc', 'xyz']);
+			await expect(count).toHaveText('2');
+		}
+	);
+}

@@ -76,6 +76,9 @@
 	let destination = $state('travel');
 	let attachments = $state<FileList>();
 	let fileChanges = $state(0);
+	let tagChanges = $state(0);
+	let uploads = $state<string[]>([]);
+	let validity = $state<string[]>([]);
 	let ready = $state(false);
 	onMount(() => {
 		ready = true;
@@ -312,3 +315,39 @@
 </FileDropzone>
 <button onclick={() => (attachments = new DataTransfer().files)}>Clear portrait</button>
 <span id="file-state">{attachments?.length ?? 0}/{fileChanges}</span>
+
+<form
+	id="upload-now"
+	onsubmit={(event) => {
+		event.preventDefault();
+		const docs = new FormData(event.currentTarget).getAll('docs');
+		uploads.push(docs.map((entry) => (typeof entry === 'string' ? entry : entry.name)).join(','));
+	}}
+>
+	<FileDropzone
+		label="Quick upload"
+		name="docs"
+		required
+		multiple
+		maxFiles={2}
+		accept=".pdf"
+		oninput={(event) => validity.push('input-' + event.currentTarget.validity.valid)}
+		onchange={(event) => {
+			validity.push('change-' + event.currentTarget.validity.valid);
+			event.currentTarget.form?.requestSubmit();
+		}}
+	/>
+	<span data-uploads>{uploads.join('|')}</span>
+	<span data-validity>{validity.join(',')}</span>
+</form>
+
+<form id="minimum">
+	<TagInput
+		label="Topics"
+		name="topics"
+		required
+		minlength={3}
+		onValueChange={() => tagChanges++}
+	/>
+	<span data-count>{tagChanges}</span>
+</form>
