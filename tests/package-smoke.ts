@@ -112,8 +112,10 @@ try {
 		`import {hydrate,mount} from 'svelte';
 		import '@raohasham/axiom-ui/styles.css';
 		import Fixture from './Fixture.svelte';
+		import App from './App.svelte';
 		const target=document.querySelector('main')!;
-		if(target.hasChildNodes()) hydrate(Fixture,{target,recover:false});
+		if(location.search==='?app') mount(App,{target});
+		else if(target.hasChildNodes()) hydrate(Fixture,{target,recover:false});
 		else mount(Fixture,{target});`
 	);
 	file(

@@ -67,7 +67,7 @@
 		if (!tag || value.length >= limit) return;
 		// Validate the exact trimmed candidate with the browser's pattern syntax.
 		// The live input may also have a required error until the first tag exists.
-		if (input.pattern) {
+		if (input.hasAttribute('pattern')) {
 			const candidate = input.ownerDocument.createElement('input');
 			candidate.pattern = input.pattern;
 			candidate.value = tag;

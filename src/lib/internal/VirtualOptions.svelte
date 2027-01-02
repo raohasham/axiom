@@ -39,7 +39,18 @@
 	// Multi-select stays open on selection. Adding an item must not move its cursor.
 	const lastSelection = untrack(() => (typeof value === 'string' ? undefined : value.at(-1)));
 	let initial = $derived(typeof value === 'string' ? value : lastSelection);
+	// Keep the cursor by identity. The index is a fast path for ordinary keystrokes.
+	let cursor = $state.raw<{ key: string; index: number; pointer: boolean }>();
+	function highlight(index: number, pointer = false) {
+		cursor = { key: items[index].value, index, pointer };
+	}
 	let active = $derived.by(() => {
+		if (cursor) {
+			const { key, index } = cursor;
+			const position =
+				items[index]?.value === key ? index : items.findIndex((item) => item.value === key);
+			if (position >= 0 && !items[position].disabled) return position;
+		}
 		const selected = filtering
 			? -1
 			: items.findIndex((item) => !item.disabled && item.value === initial);
@@ -68,7 +79,9 @@
 		initial;
 		measured;
 		row;
-		untrack(() => reveal(active));
+		const target = active;
+		if (cursor?.pointer && target === cursor.index && items[target]?.value === cursor.key) return;
+		untrack(() => reveal(target));
 	});
 
 	export function keydown(event: KeyboardEvent) {
@@ -85,7 +98,8 @@
 		if (now - lastKey > 700 || key.length > 1) buffer = '';
 		if (key === 'Enter' || (!editable && key === ' ' && !buffer)) {
 			event.preventDefault();
-			if (active >= 0) choose(items[active].value);
+			const item = items[active];
+			if (item && !item.disabled) choose(item.value);
 			return;
 		}
 		const page = Math.max(1, Math.floor((measured || height) / row));
@@ -103,7 +117,7 @@
 		} else return;
 		event.preventDefault();
 		if (next >= 0) {
-			active = next;
+			highlight(next);
 			reveal(next);
 		}
 	}
@@ -150,7 +164,7 @@
 							(event.movementX || event.movementY) &&
 							!item.disabled
 						)
-							active = index;
+							highlight(index, true);
 					}}
 					onclick={() => {
 						if (!item.disabled) choose(item.value);

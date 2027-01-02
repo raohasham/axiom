@@ -61,7 +61,7 @@ export type SelectProps<T extends Option = Option> = Omit<
 	Extract<Select.RootProps, { type: 'single' }>,
 	'type' | 'children' | 'items'
 > &
-	SelectParts<T> & { selected?: Snippet<[T]> };
+	SelectParts<T> & { selected?: Snippet<[T]>; selectedItem?: T; unavailable?: string };
 
 export type MultiSelectProps<T extends Option = Option> = Omit<
 	Extract<Select.RootProps, { type: 'multiple' }>,
@@ -90,6 +90,7 @@ export type ComboboxProps<T extends Option = Option> = Omit<
 	filter?: false | ((item: T, query: string) => boolean);
 	/** Display an existing selection missing from the current result page. */
 	selectedItem?: T;
+	unavailable?: string;
 	onQueryChange?: (query: string) => void;
 	resultsLabel?: (count: number) => string;
 	ref?: HTMLInputElement | null;

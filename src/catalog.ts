@@ -197,6 +197,9 @@ export const catalog = [
 			['bind:open', 'boolean', 'false'],
 			['option', 'Snippet of item and selected', 'optional'],
 			['selected', 'Snippet of current item', 'optional'],
+			['selectedItem', 'T matching the saved value', 'optional'],
+			['unavailable', 'string', 'Selection unavailable'],
+			['allowDeselect', 'boolean', 'false'],
 			['virtual', 'boolean or { height, rowHeight, overscan }', 'false'],
 			['empty', 'string', 'No results'],
 			['triggerProps / contentProps / portalProps', 'part props', 'optional']
@@ -390,6 +393,8 @@ export const catalog = [
 			['label', 'string', 'required'],
 			['bind:value', 'string', 'empty'],
 			['filter', 'false or (item, query) => boolean', 'substring'],
+			['allowDeselect', 'boolean', 'false'],
+			['unavailable', 'string', 'Selection unavailable'],
 			['selectedItem', 'T matching the saved value', 'optional'],
 			['onQueryChange', '(query) => void', 'optional'],
 			['resultsLabel', '(count) => string', 'optional'],
@@ -1018,6 +1023,7 @@ export const catalog = [
 			['bind:value', 'string[]', 'empty'],
 			['name', 'string', 'optional'],
 			['limit', 'number', 'unlimited'],
+			['pattern', 'HTML pattern for each trimmed tag', 'optional'],
 			['required / requiredMessage', 'boolean / string', 'false / English'],
 			['announce', '(tag, action) => string', 'English'],
 			['onValueChange', 'callback', 'optional']

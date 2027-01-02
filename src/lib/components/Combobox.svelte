@@ -5,6 +5,7 @@
 
 	import type { Option, ComboboxProps } from '../types.js';
 
+	const availabilityId = $props.id();
 	let {
 		ref = $bindable(null),
 		value = $bindable(''),
@@ -13,12 +14,14 @@
 		label,
 		placeholder,
 		empty = 'No results',
+		unavailable = 'Selection unavailable',
 		inputProps,
 		contentProps,
 		portalProps,
 		virtual = false,
 		option,
 		filter,
+		allowDeselect = false,
 		selectedItem,
 		onQueryChange,
 		resultsLabel,
@@ -40,16 +43,20 @@
 				)
 			: items;
 	});
-	let current = $derived(
-		items.find((item) => item.value === value)?.label ??
-			(selectedItem?.value === value ? selectedItem.label : '')
+	let selected = $derived(
+		items.find((item) => item.value === value) ??
+			(selectedItem?.value === value ? selectedItem : undefined)
 	);
+	let missing = $derived(!!value && !selected);
+	// Retain the owner's key during a refresh but never submit an unresolved ID.
+	let submitted = $derived(missing ? '' : value);
+	let current = $derived(missing ? unavailable : (selected?.label ?? ''));
 	// The editable search is transient. Escape must restore the submitted option's label.
 	let display = $derived(open ? (query ?? current) : current);
 	let windowed = $state<ReturnType<typeof VirtualOptions<T>>>();
 	function choose(next: string) {
 		if (rest.disabled) return;
-		if (next !== value || rest.allowDeselect) {
+		if (next !== value || allowDeselect) {
 			value = next === value ? '' : next;
 			rest.onValueChange?.(value);
 		}
@@ -64,7 +71,8 @@
 	type="single"
 	items={options}
 	inputValue={display}
-	bind:value
+	{allowDeselect}
+	bind:value={() => submitted, (next) => (value = next)}
 	bind:open
 	{onOpenChange}
 >
@@ -72,6 +80,10 @@
 		{...inputProps}
 		bind:ref
 		aria-label={label}
+		aria-invalid={missing || inputProps?.['aria-invalid']}
+		aria-describedby={missing
+			? [inputProps?.['aria-describedby'], availabilityId].filter(Boolean).join(' ')
+			: inputProps?.['aria-describedby']}
 		aria-required={rest.required || inputProps?.['aria-required']}
 		{placeholder}
 		data-ax="input"
@@ -94,6 +106,7 @@
 		{#snippet child({ props })}
 			<input
 				{...props}
+				defaultValue={current}
 				value={display}
 				aria-activedescendant={virtual
 					? open
@@ -134,3 +147,4 @@
 		</Combobox.Content>
 	</Combobox.Portal>
 </Combobox.Root>
+<VisuallyHidden id={availabilityId} aria-live="polite">{missing ? unavailable : ''}</VisuallyHidden>
