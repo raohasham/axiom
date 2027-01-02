@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { limitPlaceholder, navigationOptions } from '../internal/calendar.js';
 	import { Calendar } from 'bits-ui';
 	import type { DateValue } from '@internationalized/date';
 	import type { Snippet } from 'svelte';
@@ -17,6 +18,7 @@
 		ref = $bindable(null),
 		value = $bindable(),
 		placeholder = $bindable(),
+		onPlaceholderChange,
 		day,
 		navigation = 'buttons',
 		monthProps,
@@ -25,6 +27,12 @@
 		nextProps,
 		...rest
 	}: Props = $props();
+
+	// Bits UI's month/year selects use DateValue.set without checking min/max.
+	// Bound the navigation cursor before exposing it to either binding channel.
+	function constrain(date: DateValue) {
+		return navigation === 'select' ? limitPlaceholder(date, rest.minValue, rest.maxValue) : date;
+	}
 </script>
 
 <Calendar.Root
@@ -32,7 +40,8 @@
 	{...rest}
 	type="single"
 	bind:value
-	bind:placeholder
+	bind:placeholder={() => placeholder, (next) => (placeholder = next && constrain(next))}
+	onPlaceholderChange={(next) => onPlaceholderChange?.(constrain(next))}
 	bind:ref
 	data-ax="calendar"
 >
@@ -40,9 +49,27 @@
 		<Calendar.Header>
 			<Calendar.PrevButton {...previousProps}>‹</Calendar.PrevButton>
 			{#if navigation === 'select'}
+				{const cursor = $derived(placeholder ?? months[0].value)}
+				{const options = $derived(
+					navigationOptions(
+						cursor,
+						rest.minValue,
+						rest.maxValue,
+						monthProps?.months,
+						yearProps?.years
+					)
+				)}
 				<Calendar.Heading data-part="hidden-heading" />
-				<Calendar.MonthSelect disabled={rest.disabled} {...monthProps} />
-				<Calendar.YearSelect disabled={rest.disabled} {...yearProps} />
+				<Calendar.MonthSelect
+					{...monthProps}
+					months={options.months}
+					disabled={rest.disabled || monthProps?.disabled || !options.months.length}
+				/>
+				<Calendar.YearSelect
+					{...yearProps}
+					years={options.years?.length === 0 ? [cursor.year] : options.years}
+					disabled={rest.disabled || yearProps?.disabled || options.years?.length === 0}
+				/>
 			{:else}<Calendar.Heading />{/if}
 			<Calendar.NextButton {...nextProps}>›</Calendar.NextButton>
 		</Calendar.Header>

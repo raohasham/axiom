@@ -333,7 +333,7 @@ export const catalog = [
 		slug: 'calendar',
 		category: 'Dates',
 		summary: 'Select a day in a localized monthly grid.',
-		tip: 'Arrow keys navigate days. Specify a stable placeholder and locale when prerendering. Preserve calendar dates as DateValue until a time zone is known.',
+		tip: 'Arrow keys navigate days. With select navigation, a year jump stays inside the allowed range and preserves the selection. Supply a stable placeholder and locale when prerendering.',
 		icon: CalendarDays,
 		api: [
 			['bind:value', 'DateValue', 'optional'],

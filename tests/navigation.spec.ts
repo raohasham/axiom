@@ -27,3 +27,33 @@ test('calendar supports month and year jumps, unavailable dates, sidebar keeps l
 	await nav.getByRole('link', { name: 'Guides' }).press('Enter');
 	await expect(page).toHaveURL(/\/guides$/);
 });
+
+test('partial-year navigation retains a keyboard day without selecting it', async ({ page }) => {
+	await visit(page, '/components/calendar');
+	const demo = page.locator('.demo');
+	await demo.getByRole('checkbox').check();
+	const year = demo.getByLabel('Select a year');
+	const month = demo.getByLabel('Select a month');
+	const available = demo.locator('[data-calendar-day][tabindex="0"]:not([data-disabled])');
+	await expect(year.locator('option')).toHaveText(['2025', '2026', '2027', '2028']);
+	for (const [target, expected, count, day] of [
+		['2025', '10', 3, '1'],
+		['2028', '8', 8, '30']
+	] as const) {
+		await year.selectOption(target);
+		await expect(month).toHaveValue(expected);
+		await expect(month.locator('option')).toHaveCount(count);
+		await expect(available).toHaveCount(1);
+		await expect(available).toHaveText(day);
+		await expect(demo).toContainText(
+			'Selected 2026-06-12 · Viewing ' + target + '-' + expected.padStart(2, '0')
+		);
+	}
+	await year.focus();
+	await page.keyboard.press('Tab');
+	await expect(available).toBeFocused();
+	await page.keyboard.press('ArrowLeft');
+	await expect(available).toHaveText('29');
+	await page.keyboard.press('Enter');
+	await expect(demo).toContainText('Selected 2028-08-29');
+});

@@ -244,7 +244,7 @@ Use `Sidebar` for an inline navigation landmark. Each item needs a label and a u
 
 Drawer accepts logical sides, a CSS `size`, `triggerProps`, `contentProps`, and `portalProps`. Size controls width for start and end, height for top and bottom. The theme also supports `--ax-drawer-size`. Card accepts a CSS `padding` and the variants `outline`, `elevated` and `soft`. Use real headings in its header snippet.
 
-Set `navigation="select"` on Calendar to offer month and year jump controls. Supply localized labels in `monthProps`, `yearProps`, `previousProps` and `nextProps`. Keep the year choices aligned with the selectable range. Combine `minValue`, `maxValue`, `isDateDisabled` and `isDateUnavailable` with application-level validation. Use `--ax-calendar-day` for sizing. A custom `day` snippet should preserve the day number.
+Set `navigation="select"` on Calendar to offer month and year jump controls. Supply localized labels in `monthProps`, `yearProps`, `previousProps` and `nextProps`. The selectors omit years and months entirely outside the inclusive date range. A jump past a boundary moves the navigation placeholder to the closest permitted date. Only selecting a day changes the chosen value. Keep custom month and year lists in sync with the dates users can reach. Avoid disabling every day of a visible month with a custom predicate if keyboard users need to enter the grid. Combine `minValue`, `maxValue`, `isDateDisabled` and `isDateUnavailable` with application-level validation. Use `--ax-calendar-day` for sizing. A custom `day` snippet should preserve the day number.
 
 ## Integration constraints
 
