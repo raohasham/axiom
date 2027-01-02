@@ -1,6 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CalendarDate, HebrewCalendar } from '@internationalized/date';
+import {
+	CalendarDate,
+	CalendarDateTime,
+	HebrewCalendar,
+	toCalendarDate
+} from '@internationalized/date';
 import { limitPlaceholder, navigationOptions } from '../src/lib/internal/calendar.ts';
 
 test('partial years clamp navigation and retain the boundary months', () => {
@@ -26,4 +31,21 @@ test('navigation handles a single day, one-sided bounds and a leap month', () =>
 	assert.deepEqual(navigationOptions(date, date, undefined, [1, 2, 3]).months, [2, 3]);
 	const leap = new CalendarDate(new HebrewCalendar(), 5784, 1, 1);
 	assert.equal(navigationOptions(leap).months.at(-1), 13);
+});
+
+test('timed navigation only offers months reachable at the cursor hour', () => {
+	const min = new CalendarDateTime(2026, 1, 31, 17);
+	const max = new CalendarDateTime(2026, 3, 1, 10);
+	for (const [hour, months] of [
+		[9, [2, 3]],
+		[12, [2]],
+		[18, [1, 2]]
+	] as const) {
+		const date = new CalendarDateTime(2026, 2, 15, hour);
+		assert.deepEqual(navigationOptions(date, min, max).months, months);
+		assert.deepEqual(
+			navigationOptions(toCalendarDate(date), toCalendarDate(min), toCalendarDate(max)).months,
+			[1, 2, 3]
+		);
+	}
 });

@@ -12,7 +12,8 @@ export function limitPlaceholder(next: DateValue, min?: DateValue, max?: DateVal
 	return next;
 }
 
-// Keep periods that overlap the range, including partially available months.
+// Match the day grid and Previous/Next controls. With timed bounds the
+// first and last days of a period are checked at the cursor's time of day.
 // The calendar implementation supplies leap months and calendar-specific years.
 export function navigationOptions(
 	date: DateValue,

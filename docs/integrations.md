@@ -224,6 +224,24 @@ Use [CheckboxGroup](../src/examples/CheckboxGroup.svelte) for a short list of in
 - Use `error` to present a group-level server response. The application decides when to clear it. An uncanceled reset restores the initial array and clears local validation feedback. `onValueChange` receives a new array on a toggle or reset.
 - Choose `orientation="horizontal"` for short labels that can wrap across rows. Set `--ax-checkbox-gap` on the fieldset to control spacing. Use `[data-part="options"]` and `[data-part="option"]` under `[data-ax="checkbox-group"]` for custom layouts.
 
+### Partial months and time of day
+
+Calendar follows the day grid and Previous and Next buttons when deciding which months to offer. With `CalendarDateTime`, navigation checks each month at the placeholder’s time of day. For a range from January 31 at 17:00 through March 1 at 10:00, a February cursor at noon can reach neither boundary day at noon. A 09:00 cursor can reach March, and an 18:00 cursor can reach January. A jump that exceeds the allowed range still clamps to the boundary without selecting a date.
+
+For booking by day, convert the bounds, placeholder and selection to calendar dates in the intended time zone. Validate the time separately after the day is chosen. This example offers all three months.
+
+```svelte
+<script lang="ts">
+	import { Calendar } from '@raohasham/axiom-ui';
+	import { CalendarDateTime, toCalendarDate } from '@internationalized/date';
+	const minValue = toCalendarDate(new CalendarDateTime(2026, 1, 31, 17));
+	const maxValue = toCalendarDate(new CalendarDateTime(2026, 3, 1, 10));
+	let placeholder = $state.raw(toCalendarDate(new CalendarDateTime(2026, 2, 15, 12)));
+</script>
+
+<Calendar calendarLabel="Booking" navigation="select" {minValue} {maxValue} bind:placeholder />
+```
+
 ## Tables and server queries
 
 Pass readonly records and a stable key function to DataTable. A column comparator enables the sort header. Supply `manualSort` and handle `onSortChange` to drive a server query while preserving the server's row order. Reset pagination on sort changes. Map the sort key to a server-side allowlist. For a headless table library, pass its visible row model and render cells through typed snippets. Application data fetching stays outside the table.
@@ -291,7 +309,25 @@ Use `Sidebar` for an inline navigation landmark. Each item needs a label and a u
 
 Drawer accepts logical sides, a CSS `size`, `triggerProps`, `contentProps`, and `portalProps`. Size controls width for start and end, height for top and bottom. The theme also supports `--ax-drawer-size`. Card accepts a CSS `padding` and the variants `outline`, `elevated` and `soft`. Use real headings in its header snippet.
 
-Set `navigation="select"` on Calendar to offer month and year jump controls. Supply localized labels in `monthProps`, `yearProps`, `previousProps` and `nextProps`. The selectors omit years and months entirely outside the inclusive date range. A jump past a boundary or a change in availability moves the navigation placeholder to the closest permitted date. Only selecting a day changes the chosen value. Keep custom month and year lists in sync with the dates users can reach. Avoid disabling every day of a visible month with a custom predicate if keyboard users need to enter the grid. Combine `minValue`, `maxValue`, `isDateDisabled` and `isDateUnavailable` with application-level validation. Use `--ax-calendar-day` for sizing. A custom `day` snippet should preserve the day number.
+Set `navigation="select"` on Calendar to offer month and year jump controls. Supply localized labels in `monthProps`, `yearProps`, `previousProps` and `nextProps`. The selectors omit years and months entirely outside the inclusive range at the cursor’s time of day. A jump past a boundary or a change in availability moves the navigation placeholder to the closest permitted date. Only selecting a day changes the chosen value. Keep custom month and year lists in sync with the dates users can reach. Avoid disabling every day of a visible month with a custom predicate if keyboard users need to enter the grid. Combine `minValue`, `maxValue`, `isDateDisabled` and `isDateUnavailable` with application-level validation. Use `--ax-calendar-day` for sizing. A custom `day` snippet should preserve the day number.
+
+### Partial months and time of day
+
+Calendar follows the day grid and Previous and Next buttons when deciding which months to offer. With `CalendarDateTime`, navigation checks each month at the placeholder’s time of day. For a range from January 31 at 17:00 through March 1 at 10:00, a February cursor at noon can reach neither boundary day at noon. A 09:00 cursor can reach March, and an 18:00 cursor can reach January. A jump that exceeds the allowed range still clamps to the boundary without selecting a date.
+
+For booking by day, convert the bounds, placeholder and selection to calendar dates in the intended time zone. Validate the time separately after the day is chosen. This example offers all three months.
+
+```svelte
+<script lang="ts">
+	import { Calendar } from '@raohasham/axiom-ui';
+	import { CalendarDateTime, toCalendarDate } from '@internationalized/date';
+	const minValue = toCalendarDate(new CalendarDateTime(2026, 1, 31, 17));
+	const maxValue = toCalendarDate(new CalendarDateTime(2026, 3, 1, 10));
+	let placeholder = $state.raw(toCalendarDate(new CalendarDateTime(2026, 2, 15, 12)));
+</script>
+
+<Calendar calendarLabel="Booking" navigation="select" {minValue} {maxValue} bind:placeholder />
+```
 
 ## Tables and server queries
 
