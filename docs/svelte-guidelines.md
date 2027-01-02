@@ -19,7 +19,8 @@ The current development stack uses Svelte 5.64, SvelteKit 3 and @sveltejs/packag
 4. Use typed [snippets](https://svelte.dev/docs/svelte/snippet) and [`{@render}`](https://svelte.dev/docs/svelte/@render) for custom content. Generic components should preserve application row and option types. Export a named type when declaration inference reaches dependency internals. Validate the generated declarations from a consumer.
 5. Prefer [class arrays and conditional objects](https://svelte.dev/docs/svelte/class) and [reactive declaration tags](https://svelte.dev/docs/svelte/declaration-tags) in templates. Use stable data keys for [each blocks](https://svelte.dev/docs/svelte/each). Numeric keys are appropriate for permanent positions such as PIN slots. A key block is appropriate for an explicit demo reset.
 6. Prefer [attachments](https://svelte.dev/docs/svelte/@attach) with cleanup for DOM integrations. Use the document and window elements for declarative global events. Keep browser APIs out of module initialization.
-7. For a Bits UI child snippet, apply all supplied props to a single element of the expected type. Retain event composition, references, IDs and focus handling. Verify the result with only the keyboard.
+7. Keep application records out of DOM spreads. Forward supported fields explicitly and offer typed snippets for custom presentation. Test server HTML and the mounted DOM with unrelated fields such as `hidden`.
+8. For a Bits UI child snippet, apply all supplied props to a single element of the expected type. Retain event composition, references, IDs and focus handling. Verify the result with only the keyboard.
 
 ## Styling and interaction
 
@@ -39,7 +40,7 @@ Prefer native form controls and validation when suitable. For widgets with custo
 
 - When options can unmount, calculate navigation from the complete ordered data. Keep selection, the keyboard cursor and the scroll offset distinct. A highlighted option may be unselected. A selected option may be outside the viewport.
 - Follow the [combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) and [listbox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/). When focus stays on a control, its active descendant must resolve to a mounted option in the controlled list. Expose each virtual option's position and the filtered collection size.
-- A [writable derived value](https://svelte.dev/docs/svelte/$derived#Overriding-derived-values) can hold a transient cursor until its backing collection changes. Use a DOM effect for external scrolling. Exclude pointer-only highlight changes from scrolling dependencies. Test with a stationary mouse during keyboard scrolling.
+- Store a virtual cursor by stable value with an index hint for ordinary navigation. Reconcile it after list replacement, reorder and disabled updates. Recheck availability at commit time. Use a [writable derived value](https://svelte.dev/docs/svelte/$derived#Overriding-derived-values) for an editing draft scoped to an open popup. Use a DOM effect for external scrolling. Exclude pointer-only highlight changes from scrolling dependencies. Test with a stationary mouse during keyboard scrolling.
 - Keep editable text operations available, handle composition and cancellation, and provide a way to clear a search. Cover empty, disabled, filtered, replaced and reordered data. Check selection after submitting a form.
 - Keep descriptive, unique page titles and test focus when following a link or closing a portal. Consult [SvelteKit accessibility](https://svelte.dev/docs/kit/accessibility) for route announcements and focus management.
 

@@ -72,6 +72,28 @@ Select and MultiSelect support arrows, Home, End, page keys and typeahead in the
 
 For MultiSelect pass `summary` and `removeLabel` to translate messages and `chip` to customize selected content. Read repeated entries with `formData.getAll('favorite')`. An empty optional choice list submits no entries. To reset an application-controlled selection, update its bound value from the form owner. The Bits UI hidden input mirrors component state.
 
+## Keeping a choice valid
+
+Select and Combobox distinguish an empty value from a nonempty ID that cannot be resolved. When a record disappears, the control keeps the owner's ID, displays “Selection unavailable”, sets `aria-invalid` and adds an accessible description. Translate this text with `unavailable`. The named form control contributes an empty string during the gap. A required field blocks submission. A replacement updates the binding normally. The original label returns automatically if the item reappears before the user changes it.
+
+For pagination or a partial response, pass a known, still valid record as `selectedItem`. Its value must equal the bound ID. Avoid using a cached record to override an explicit withdrawal. Validate permissions and availability again on the server. MultiSelect keeps its chips and repeated values when its page changes. Reconcile permanently removed selections in the owning application.
+
+```svelte
+<Select
+	label="Project"
+	name="project"
+	required
+	bind:value={projectId}
+	items={page}
+	selectedItem={savedProject}
+	unavailable="Project unavailable. Choose another project."
+/>
+```
+
+**Preview behavior change.** Reselecting the current Combobox option now keeps the selection by default with either renderer. Applications that relied on the ordinary renderer clearing it should pass `allowDeselect={true}`. A value change emits a single callback. Closing a popup from the parent clears the temporary filter. A native form reset restores the label matching the resulting bound value. Change the owner's binding in `onreset` to reset a controlled field to a specific record.
+
+Virtual Select, Combobox and MultiSelect track a keyboard highlight by option value when the list changes. If that row becomes unavailable, navigation falls back to the eligible current selection or the first enabled row. A filtered search starts from an enabled match. Disabled rows cannot be committed by a key press.
+
 ## Searching a remote directory
 
 Use [AsyncCombobox](../src/examples/AsyncCombobox.svelte) when a service owns matching, permissions and ranking. The demo simulates slow and failed requests locally. The following example expects an application endpoint that returns an array of people with unique, nonempty string IDs.
@@ -144,7 +166,7 @@ Use `name`, `required`, `form`, `disabled`, native events and value bindings dir
 </Field>
 ```
 
-An adapter can replace the getter, setter and error string with its own API. Validate submitted values on the server. A TagInput with a name emits repeated entries, read with `formData.getAll('topics')`. The TagInput draft is excluded from the submission. Required tags must be committed before submitting. A native reset restores the initial tags unless the reset was canceled. Use `requiredMessage`, `announce` and `removeLabel` to localize the control. An unchecked native checkbox or switch contributes no value. Controlled composite state should be reset in the owning form. Files use `FileList` in the browser and multipart encoding on submission.
+An adapter can replace the getter, setter and error string with its own API. Validate submitted values on the server. A TagInput with a name emits repeated entries, read with `formData.getAll('topics')`. The TagInput draft is excluded from the submission. An HTML `pattern` applies to each trimmed candidate before it becomes a tag. A rejected draft stays editable and triggers no value callback. Validate any values supplied directly by the application separately. Required tags must be committed before submitting. A native reset restores the initial tags unless the reset was canceled. Use `requiredMessage`, `announce` and `removeLabel` to localize the control. An unchecked native checkbox or switch contributes no value. Controlled composite state should be reset in the owning form. Files use `FileList` in the browser and multipart encoding on submission.
 
 ## Tables and server queries
 
