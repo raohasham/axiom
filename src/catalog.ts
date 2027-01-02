@@ -16,6 +16,7 @@ import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
 import PanelsTopLeft from '@lucide/svelte/icons/panels-top-left';
 import CalendarDays from '@lucide/svelte/icons/calendar-days';
 import ChevronsDown from '@lucide/svelte/icons/chevrons-down';
+import Search from '@lucide/svelte/icons/search';
 import ListFilter from '@lucide/svelte/icons/list-filter';
 import Command from '@lucide/svelte/icons/command';
 import MousePointerClick from '@lucide/svelte/icons/mouse-pointer-click';
@@ -351,6 +352,31 @@ export const catalog = [
 		]
 	},
 	{
+		name: 'AsyncCombobox',
+		title: 'Async Combobox',
+		slug: 'async-combobox',
+		category: 'Forms',
+		summary: 'Search a remote directory with cancelable requests and keyboard retry.',
+		tip: 'Type a team name to find matching people. Fail next search simulates a network error. Enter retries the same query and Escape restores the committed label. Pass the signal to fetch and supply selectedItem for a saved value. The example uses local sample data.',
+		icon: Search,
+		api: [
+			['load', '(query, signal) => Promise<readonly T[]>', 'required'],
+			['label', 'string', 'required'],
+			['bind:value / bind:open', 'string / boolean', 'empty / false'],
+			['selectedItem', 'T matching the saved value', 'optional'],
+			['debounce', 'milliseconds', '250'],
+			['minChars', 'number, 0 to load on open', '1'],
+			['prompt / loading / empty / loadError', 'string', 'English messages'],
+			['resultsLabel', '(count) => string', 'English count'],
+			['onQueryChange / onValueChange', '(text) => void', 'optional'],
+			['onItemChange', '(item or undefined) => void', 'optional'],
+			['onLoadError', '(error, query) => void', 'optional'],
+			['option', 'Snippet of item and selected', 'optional'],
+			['virtual', 'boolean or { height, rowHeight, overscan }', 'false'],
+			['inputProps / contentProps / portalProps', 'part props', 'optional']
+		]
+	},
+	{
 		name: 'Combobox',
 		title: 'Combobox',
 		slug: 'combobox',
@@ -362,7 +388,10 @@ export const catalog = [
 			['items', 'readonly T[] where T extends Option', 'required'],
 			['label', 'string', 'required'],
 			['bind:value', 'string', 'empty'],
-			['filter', '(item, query) => boolean', 'substring'],
+			['filter', 'false or (item, query) => boolean', 'substring'],
+			['selectedItem', 'T matching the saved value', 'optional'],
+			['onQueryChange', '(query) => void', 'optional'],
+			['resultsLabel', '(count) => string', 'optional'],
 			['option', 'Snippet of item and selected', 'optional'],
 			['virtual', 'boolean or { height, rowHeight, overscan }', 'false'],
 			['empty', 'string', 'No results'],

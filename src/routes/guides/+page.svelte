@@ -32,7 +32,8 @@
 	<p>
 		Use <a href="/components/native-select">Native Select</a> for platform behavior,
 		<a href="/components/select">Select</a>
-		to customize each row, <a href="/components/combobox">Combobox</a> for text search, or
+		to customize each row, <a href="/components/combobox">Combobox</a> for local text search,
+		<a href="/components/async-combobox">Async Combobox</a> to query a server, or
 		<a href="/components/multi-select">Multi Select</a> for removable choices.
 	</p>
 	<p>

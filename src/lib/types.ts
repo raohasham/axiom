@@ -86,8 +86,34 @@ export type ComboboxProps<T extends Option = Option> = Omit<
 	virtual?: boolean | VirtualOptions;
 	option?: Snippet<[T, boolean]>;
 	empty?: string;
-	filter?: (item: T, query: string) => boolean;
+	/** Use false for externally ranked results. */
+	filter?: false | ((item: T, query: string) => boolean);
+	/** Display an existing selection missing from the current result page. */
+	selectedItem?: T;
+	onQueryChange?: (query: string) => void;
+	resultsLabel?: (count: number) => string;
 	ref?: HTMLInputElement | null;
+};
+
+export type OptionLoader<T extends Option = Option> = (
+	query: string,
+	signal: AbortSignal
+) => Promise<readonly T[]>;
+
+export type AsyncComboboxProps<T extends Option = Option> = Omit<
+	ComboboxProps<T>,
+	'items' | 'filter'
+> & {
+	load: OptionLoader<T>;
+	/** Delay before starting the request in milliseconds. Defaults to 250. */
+	debounce?: number;
+	/** Minimum length of the trimmed query. Zero enables loading on open. */
+	minChars?: number;
+	prompt?: string;
+	loading?: string;
+	loadError?: string;
+	onLoadError?: (error: unknown, query: string) => void;
+	onItemChange?: (item: T | undefined) => void;
 };
 
 export type SidebarItem = { href: string; label: string };

@@ -67,11 +67,16 @@ try {
 	file(
 		'App.svelte',
 		`<script lang="ts">
- import {Field,Input,DataTable,Select,Sidebar,Combobox,MultiSelect,type VirtualOptions,type Column} from '@raohasham/axiom-ui';
+ import {Field,Input,DataTable,Select,Sidebar,Combobox,AsyncCombobox,MultiSelect,type OptionLoader,type VirtualOptions,type Column} from '@raohasham/axiom-ui';
  import {Tabs} from '@raohasham/axiom-ui/primitives';
  import Button from '@raohasham/axiom-ui/components/Button.svelte';
  const virtual:VirtualOptions={rowHeight:48,height:200};
  const choices=[{value:'yes',label:'Yes',id:1}] as const;
+ const load:OptionLoader<typeof choices[number]>=async (query, signal)=>{
+  if(import.meta.env.SSR) throw new Error('Unexpected server request');
+  signal.throwIfAborted();
+  return choices.filter(choice=>choice.label.includes(query));
+ };
  let value=$state('Alex');
  const rows=[{id:'first',name:'Rao'}];
  const columns:Column<typeof rows[number]>[]=[{key:'name',header:'Name',value:r=>r.name}];
@@ -82,6 +87,9 @@ try {
  <Sidebar items={[{href:'/',label:'Home'}]} label="Workspace"/>
  <MultiSelect items={choices} virtual label="Choices">{#snippet chip(item)}{item.id.toFixed(0)}{/snippet}</MultiSelect>
  <Combobox items={choices} {virtual} label="Search"/>
+ <AsyncCombobox {load} selectedItem={choices[0]} value="yes" {virtual} label="Directory" name="id">
+  {#snippet option(item)}{item.id.toFixed(0)}{/snippet}
+ </AsyncCombobox>
  <Select label="Choice" items={choices} virtual>{#snippet option(item)}{item.id.toFixed(0)}{/snippet}</Select>
  <Tabs.Root value="one"><Tabs.List aria-label="Views"><Tabs.Trigger value="one">One</Tabs.Trigger></Tabs.List><Tabs.Content value="one">Details</Tabs.Content></Tabs.Root>`
 	);
@@ -108,6 +116,9 @@ try {
 		'name="name"',
 		'aria-label="Workspace"',
 		'aria-label="Choices"',
+		'aria-label="Directory"',
+		'value="Yes"',
+		'name="id"',
 		'aria-label="Search"'
 	])
 		assert.ok(html.includes(content), content);

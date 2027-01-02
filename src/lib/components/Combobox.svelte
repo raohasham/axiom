@@ -19,13 +19,19 @@
 		virtual = false,
 		option,
 		filter,
+		selectedItem,
+		onQueryChange,
+		resultsLabel,
 		onOpenChange,
 		...rest
 	}: ComboboxProps<T> = $props();
 	// Keep arbitrary application metadata out of the DOM and primitive state.
 	let options = $derived(items.map(({ label, value, disabled }) => ({ label, value, disabled })));
-	let query = $state<string>();
+	// A new editing session also resets the draft when a parent controls open.
+	let draft = $derived<{ text?: string } | null>(open ? {} : null);
+	let query = $derived(draft?.text);
 	let matches = $derived.by(() => {
+		if (filter === false) return items;
 		const input = query ?? '';
 		const term = input.trim().toLowerCase();
 		return term
@@ -34,7 +40,10 @@
 				)
 			: items;
 	});
-	let current = $derived(items.find((item) => item.value === value)?.label ?? '');
+	let current = $derived(
+		items.find((item) => item.value === value)?.label ??
+			(selectedItem?.value === value ? selectedItem.label : '')
+	);
 	// The editable search is transient. Escape must restore the submitted option's label.
 	let display = $derived(open ? (query ?? current) : current);
 	let windowed = $state<ReturnType<typeof VirtualOptions<T>>>();
@@ -45,7 +54,6 @@
 			rest.onValueChange?.(value);
 		}
 		open = false;
-		query = undefined;
 		onOpenChange?.(false);
 		ref?.focus({ preventScroll: true });
 	}
@@ -58,10 +66,7 @@
 	inputValue={display}
 	bind:value
 	bind:open
-	onOpenChange={(next) => {
-		if (!next) query = undefined;
-		onOpenChange?.(next);
-	}}
+	{onOpenChange}
 >
 	<Combobox.Input
 		{...inputProps}
@@ -76,12 +81,13 @@
 		oninput={(e) => {
 			inputProps?.oninput?.(e);
 			if (e.defaultPrevented || rest.disabled) return;
-			query = e.currentTarget.value;
 			// Paste, speech input and mobile keyboards can edit without a keydown.
 			if (!open) {
 				open = true;
 				onOpenChange?.(true);
 			}
+			draft = { text: e.currentTarget.value };
+			onQueryChange?.(e.currentTarget.value);
 		}}
 	>
 		{#snippet child({ props })}
@@ -96,7 +102,9 @@
 			/>
 		{/snippet}
 	</Combobox.Input>
-	<VisuallyHidden role="status">{open && !matches.length ? empty : ''}</VisuallyHidden>
+	<VisuallyHidden role="status">
+		{open ? (matches.length ? resultsLabel?.(matches.length) : empty) : ''}
+	</VisuallyHidden>
 	<Combobox.Portal {...portalProps}>
 		<Combobox.Content aria-label={label} sideOffset={5} {...contentProps} data-ax="options">
 			{#if virtual}

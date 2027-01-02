@@ -300,6 +300,12 @@
 		transform: translateY(-20%) rotate(45deg);
 	}
 	[data-ax='options'] {
+		&[data-load-state='error'] [role='option'] {
+			color: var(--ax-danger);
+		}
+		&[data-load-state='loading'] [role='option'] {
+			color: var(--ax-muted);
+		}
 		& > [data-part='virtual-viewport'] {
 			min-height: 0;
 			overflow-anchor: none;
