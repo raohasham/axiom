@@ -69,7 +69,9 @@ Add `data-axiom` to your document's html element to scope compound styles, inclu
 
 For an individual Axiom component, use a direct default import such as `import Button from '@raohasham/axiom-ui/components/Button.svelte'`. This skips the main module graph in development. Compound families are available through the root or primitives entry.
 
-The package includes 40 Axiom components, 31 compound APIs backed by Bits UI and toast support from svelte-sonner. See the [component source](src/lib/components), [complete export list](src/lib/index.ts) and [examples](src/examples). Catalog code uses the internal `#lib` alias. The copy button in the catalog uses the installable package name.
+The package includes 41 Axiom components, 31 compound APIs backed by Bits UI and toast support from svelte-sonner. See the [component source](src/lib/components), [complete export list](src/lib/index.ts) and [examples](src/examples). Catalog code uses the internal `#lib` alias. The copy button in the catalog uses the installable package name.
+
+Bits UI and svelte-sonner are the two direct runtime dependencies. Svelte and `@internationalized/date` are peers. The catalog uses SvelteKit, Geist, Lucide and Shiki as development dependencies. See the [production bundle measurements](docs/accessibility-review.md#consumer-bundle-measurements) for the cost of individual imports.
 
 ## Working with large lists
 

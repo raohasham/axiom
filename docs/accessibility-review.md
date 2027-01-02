@@ -1,10 +1,10 @@
 # Axiom UI accessibility and engineering review
 
-**Baseline** [85aa4f8](https://github.com/raohasham/axiom/commit/85aa4f8). The original catalog had 68 examples. The expanded site has 71 component routes, a homepage, a catalog and four guides. The library remains a development preview. Real assistive technology testing, consumer integration and the distribution decision are still open.
+**Baseline** [85aa4f8](https://github.com/raohasham/axiom/commit/85aa4f8). The original catalog had 68 examples. The expanded site has 73 component routes, a homepage, a catalog and four guides. The library remains a development preview. Real assistive technology testing, consumer integration and the distribution decision are still open.
 
 ## Verification scope
 
-The initial Chromium audit passed 152 page and theme combinations across 76 prerendered pages. This includes page titles and narrow-layout checks. After improving open-state semantics, separate light and dark scans revisited quick search, both date pickers, the choice popups and empty results. All three engines exercised the 10,000-record selection workflows. These tests use simulated input and accessibility-tree assertions. Manual screen-reader and real device testing remain outstanding.
+The Chromium audit of [80dd94c](https://github.com/raohasham/axiom/commit/80dd94c) passed 158 page and theme combinations across 79 prerendered pages, up from 152 combinations at baseline. This includes page titles and narrow-layout checks. The [calendar test](../tests/navigation.spec.ts) separately compares each selector with its intrinsic width because a native select can clip its text without causing horizontal page overflow. After improving open-state semantics, separate light and dark scans revisited quick search, both date pickers, the choice popups and empty results. All three engines exercised the 10,000-record selection workflows. These tests use simulated input and accessibility-tree assertions. Manual screen-reader and real device testing remain outstanding.
 
 ## Findings addressed
 
@@ -29,17 +29,43 @@ The showcase skip link targets a focusable main landmark. Scroll padding account
 
 The previous WebKit trace showed a key press reaching prerendered calendar markup before the application mounted. The browser suite now waits for a mount marker. A regression test holds back JavaScript, checks the original server-rendered trigger, then releases the scripts and opens the named dialog with Enter.
 
-The Bits UI hidden field carries native validation for named controls. Axiom also exposes required state on the visible Select, MultiSelect, Combobox and AsyncCombobox controls. The [consumer check](../tests/package-smoke.ts) verifies server output for all four. The [remote directory](../src/examples/AsyncCombobox.svelte) illustrates field errors, keyboard retry and a programmatic clear action with focus restoration. Typing alone does not satisfy a required selection.
+The Bits UI hidden field carries native validation for named choice controls using their nearest form. Axiom also exposes required state on the visible Select, MultiSelect, Combobox and AsyncCombobox controls. The [consumer check](../tests/package-smoke.ts) verifies server output for all four. The [remote directory](../src/examples/AsyncCombobox.svelte) illustrates field errors, keyboard retry and a programmatic clear action with focus restoration. Typing alone does not satisfy a required selection.
 
 Remote requests can finish in any order. The [interaction tests](../tests/async-combobox.spec.ts) simulate a loader that ignores cancellation. A stale success or failure must leave current results alone. No stale option should remain active during debounce. Repeating an identical search after selection must start a fresh request. Review live announcements with assistive technology for abrupt status changes and slow responses.
+
+## Form and calendar review
+
+- **Disabled controls.** A portaled option can outlive the enabled state of its trigger. The choice controls check native disabled state at commit time and watch ancestor fieldsets only while open. The native first legend remains usable. Keyboard and pointer paths share the same commit guard.
+- **Resets.** An accepted reset closes the popup and clears the draft. The async loader receives cancellation. A canceled reset preserves the edit. The form owner chooses the reset value for a controlled choice.
+- **Form ownership.** Bits UI 2.24.5 generates submission inputs for the nearest form. For an explicit owner Axiom supplies a native select containing just the committed IDs and redirects validation focus to the visible control. Firefox retained stale `:invalid` styling when an empty option was mutated in place. Keying the option by ID corrected that behavior. The [form tests](../tests/ownership.consumer.ts) check both the validation result and the selector.
+- **Calendars.** Bits UI 2.24.5 sets the placeholder year directly. Axiom limits it to the allowed range before notifying the binding and callback. In a narrow calendar the selectors wrap so the year remains legible. Arbitrary application predicates can still disable every day in a month. Test custom restrictions with a keyboard.
+- **Attachments.** The [file workflow](../tests/file-dropzone.spec.ts) exercises keyboard selection, size and type errors, accessible descriptions, removal, cancellation and native multipart encoding. The client checks metadata only. Server validation and authorization belong to the application.
 
 ## Performance and API review
 
 - **Large lists.** Opening 10,000 records at Project 6000 mounted 12 options. The configured customer search mounted seven at the top. These observations are specific to the examples. The tests bound rendered rows and validate the active option against the controlled list. Selection, filtering and data preparation still operate on the full array. Only use fixed-height rows when text fits.
-- **Loading cost.** A desktop production preview requested about 158 KiB of JavaScript on the homepage and 118 KiB in the catalog at initial load. These are approximate sums of locally gzipped script files requested by a fresh page, including SvelteKit and site code. They do not predict a consumer's bundle. The homepage has several live widgets. Measure a minimal consumer importing one button, then a select and a calendar, before setting budgets.
+- **Loading cost.** A desktop production preview requested about 158 KiB of JavaScript on the homepage and 118 KiB in the catalog at initial load. These are approximate sums of locally gzipped script files requested by a fresh page, including SvelteKit and site code. They do not predict a consumer's bundle. The homepage has several live widgets.
 - **API boundaries.** Select, MultiSelect and Combobox accept readonly application records. They forward label, value and disabled state to the primitive and preserve the original record for snippets. Never put extra focusable controls in option content. MultiSelect exposes separate removal buttons. Controlled composite resets remain the form owner's responsibility.
 - **Server rendering.** The homepage and demos use deterministic data. Calendar examples specify a locale and starting date. The package smoke test checks generated declarations, direct imports, the primitives entry, generic snippets, a Vite client build and actual server output in a separate consumer project. Minimum peer versions and real SvelteKit actions still need their own fixtures.
 - **Portals and themes.** Put theme scope at the portal destination. Confirm focus, selected, invalid, disabled and pressed states at the application level. A color change alone is insufficient feedback. Test the same interactions in Windows High Contrast and with reduced motion.
+
+## Consumer bundle measurements
+
+Run `npm run test:package -- --sizes` to reproduce the [isolated builds](../tests/bundle-sizes.mjs). Each example mounts a separate production Svelte app. The totals include the Svelte runtime and all JavaScript chunks, compressed individually with Node gzip. CSS, fonts and the showcase are excluded. The sample versions were Svelte 5.64.0, Vite 8.4.6 and Bits UI 2.24.5.
+
+| Example                                         | JavaScript, gzip bytes | Includes Bits UI |
+| ----------------------------------------------- | ---------------------: | ---------------- |
+| Static HTML button in Svelte                    |                 10,346 | No               |
+| Axiom Button, named import                      |                 18,394 | No               |
+| Axiom Button, component subpath                 |                 18,394 | No               |
+| Axiom NativeSelect                              |                 18,427 | No               |
+| Bits UI Select with trigger, portal and options |                 51,898 | Yes              |
+| Axiom Select                                    |                 55,830 | Yes              |
+| Axiom Calendar                                  |                 40,113 | Yes              |
+
+These are whole application sizes. Shared code makes the marginal cost in an existing application different. The raw select is a smaller feature set. Its roughly 3.8 KiB gap to Axiom Select includes differences in markup, virtualization, form handling and Svelte helpers. No example included Sonner. The import check fails if simple controls start including the interaction library or if any sample pulls in toast code.
+
+Use NativeSelect for straightforward platform menus and Select for rich option content or keyboard navigation across a virtual collection. Keep the shared focus and positioning implementation while measuring actual use. A Chromium run of the 10,000-project demo mounted 9–13 options during Home, 100 Down presses and End. This measures DOM size. Profile initialization, filtering and scrolling on representative devices before drawing latency conclusions.
 
 ## Source comparison
 
@@ -65,10 +91,10 @@ Prioritize additions that remove repeated application work and have a clear acce
 
 | Application task            | Available now                                             | Next improvement and acceptance criteria                                                                                                                              |
 | --------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sign-up and profile editing | Field, PasswordInput, Checkbox, PinInput, TagInput        | Grouped checkbox field with a real fieldset and legend, one group error, predictable reset, disabled propagation and repeated fields.                                 |
+| Sign-up and profile editing | Field, PasswordInput, CheckboxGroup, PinInput, TagInput   | Check a failed SvelteKit server action, group-level server errors, automatic focus placement and retry.                                                               |
 | Searching a directory       | Select, Combobox, AsyncCombobox, MultiSelect, VirtualList | Test server pagination, page replacement and authorization changes while preserving selected IDs. Revalidate permissions on submit.                                   |
 | Managing many records       | DataTable, Pagination, Toolbar                            | Controlled row selection keyed by record ID, page-independent state, an indeterminate header checkbox and explicit selection totals. Include a server-sorted example. |
-| Uploading documents         | FileInput, Progress, Alert                                | A file drop zone with an always-available keyboard picker, file-type and size errors, cancellation and a real multipart form.                                         |
+| Uploading documents         | FileInput, FileDropzone, Progress, Alert                  | A server integration with upload cancellation, per-file progress, permissions, content validation and retry.                                                          |
 | Onboarding and checkout     | Breadcrumbs, Field, Progress, Dialog                      | A stepper using an ordered list and `aria-current="step"`. Preserve data and focus the first error or next heading on navigation.                                     |
 | Dashboard navigation        | Sidebar, Drawer, NavigationMenu, Command                  | A responsive shell example with one active navigation landmark, dismissal on route changes, a skip link and focus restoration on cancellation.                        |
 | Scheduling                  | Calendar, range calendars, date and time pickers          | A booking example covering unavailable dates inside a range, translated controls and daylight saving boundaries.                                                      |

@@ -44,6 +44,13 @@ Prefer native form controls and validation when suitable. For widgets with custo
 - Keep editable text operations available, handle composition and cancellation, and provide a way to clear a search. Cover empty, disabled, filtered, replaced and reordered data. Check selection after submitting a form.
 - Keep descriptive, unique page titles and test focus when following a link or closing a portal. Consult [SvelteKit accessibility](https://svelte.dev/docs/kit/accessibility) for route announcements and focus management.
 
+## Native forms and portals
+
+- Preserve native form association on every submitted field. Test controls inside a different form, a later owner change, and a missing target. Check both `checkValidity()` and the entries returned by `new FormData(form)` before and after hydration.
+- For portaled controls, check `matches(':disabled')` on the visible input or trigger when committing an interaction. It accounts for disabled fieldsets and their first legend. Dismiss an open popup when the owning control becomes disabled. Keep mutation observers off closed controls.
+- Use [Svelte file bindings](https://svelte.dev/docs/svelte/bind#input-bind:files) with an uninitialized `FileList` for SSR. Create a `DataTransfer` only on the client to replace files. Keep the native input focusable and give its visible picker a focus outline. Validate multipart bytes with a local test endpoint.
+- Respect cancelable [form resets](https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/reset_event). Use the shared reset helper for additional UI state and cover both programmatic reset and a user pressing a reset button. A canceled reset must leave edits intact.
+
 ## Asynchronous options and hydration
 
 - Read [`getAbortSignal()`](https://svelte.dev/docs/svelte/svelte#getAbortSignal) synchronously inside the effect that starts the request. Pass it to the loader and guard both success and failure paths for clients that ignore cancellation. Clean up debounce timers on rerun and destruction. Keep server rendering independent of client effects.
