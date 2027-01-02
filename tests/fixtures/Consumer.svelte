@@ -1,5 +1,6 @@
 <script lang="ts">
 	import {
+		DataTable,
 		Avatar,
 		AvatarGroup,
 		TagInput,
@@ -85,6 +86,14 @@
 	let itemEvents = $state(0);
 	let deselect = $state(false);
 	const directory = async () => [{ value: 'b', label: revision }];
+	const batches = [
+		[4, 2],
+		[3, 1]
+	];
+	let batch = $state(1);
+	let ids = $state<number[]>([2]);
+	let emptyBatch = $state(false);
+	let editsToRows = $state(0);
 	let ready = $state(false);
 	onMount(() => {
 		ready = true;
@@ -376,3 +385,31 @@
 <button onclick={() => (revision = 'New Bravo')}>Rename employee</button>
 <button onclick={() => (remoteId = 'b')}>Load unresolved ID</button>
 <label><input type="checkbox" bind:checked={deselect} /> Allow clearing employee</label>
+
+<DataTable
+	caption="Server tasks"
+	rows={emptyBatch ? [] : batches[batch - 1]}
+	rowKey={(id) => id}
+	columns={[{ key: 'task', header: 'Task', value: (id) => 'Task ' + id, compare: (a, b) => a - b }]}
+	selection={{
+		rowLabel: (id) => 'Choose task ' + id,
+		isDisabled: (id) => id === 2,
+		pageLabel: 'Toggle page'
+	}}
+	bind:selectedKeys={ids}
+	onSelectionChange={(keys) => {
+		editsToRows++;
+		keys.forEach((key) => key.toFixed());
+	}}
+	pagination={{
+		pageSize: 2,
+		totalRows: emptyBatch ? 0 : 4,
+		previousLabel: 'Back',
+		nextLabel: 'Forward'
+	}}
+	bind:page={batch}
+>
+	{#snippet empty()}No tasks yet{/snippet}
+</DataTable>
+<span id="task-state">{ids.join(',')}/{editsToRows}</span>
+<button onclick={() => (emptyBatch = !emptyBatch)}>Filter tasks</button>

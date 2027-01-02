@@ -283,6 +283,12 @@ Drawer accepts logical sides, a CSS `size`, `triggerProps`, `contentProps`, and 
 
 Set `navigation="select"` on Calendar to offer month and year jump controls. Supply localized labels in `monthProps`, `yearProps`, `previousProps` and `nextProps`. The selectors omit years and months entirely outside the inclusive date range. A jump past a boundary moves the navigation placeholder to the closest permitted date. Only selecting a day changes the chosen value. Keep custom month and year lists in sync with the dates users can reach. Avoid disabling every day of a visible month with a custom predicate if keyboard users need to enter the grid. Combine `minValue`, `maxValue`, `isDateDisabled` and `isDateUnavailable` with application-level validation. Use `--ax-calendar-day` for sizing. A custom `day` snippet should preserve the day number.
 
+## Tables and server queries
+
+Use a stable, unique row key for every record. Set `selection={{ rowLabel: (row) => row.name }}` and bind `selectedKeys` to keep selection across filters and pages. The header checkbox changes only enabled rows on the visible page. Use `selection.isDisabled` to protect individual rows.
+
+Set `pagination={{ pageSize: 25 }}` for local paging and bind `page` to a one-based page number. For server queries, pass `pagination={{ pageSize: 25, totalRows }}` and supply only the requested page in server order. Use `onPageChange` and `onSortChange` to request data and reset the page when the query changes. Cancel obsolete requests so late responses cannot overwrite newer results.
+
 ## Integration constraints
 
 Axiom consumes Svelte as a peer. SvelteKit 3 runs the catalog. Bits UI 2.24.5 depends on runed 0.35, whose optional Kit peer currently declares Kit 2. A dependency audit using `npm ls @sveltejs/kit` may flag that peer despite successful installation. Keep the lockfile and recheck when updating Bits UI. The package smoke test builds without Kit in its own dependencies.

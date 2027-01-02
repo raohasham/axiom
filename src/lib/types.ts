@@ -55,6 +55,45 @@ export type Column<T> = {
 	align?: 'start' | 'end' | 'center';
 };
 
+export type TableSelection<T> = {
+	/** Accessible name for each row checkbox, including the row's identity. */
+	rowLabel: (row: T) => string;
+	isDisabled?: (row: T) => boolean;
+	pageLabel?: string;
+	summary?: (count: number) => string;
+};
+
+export type TablePagination = {
+	pageSize: number;
+	/** Supply a server total when rows already contain just the requested page. */
+	totalRows?: number;
+	label?: string;
+	previousLabel?: string;
+	nextLabel?: string;
+	summary?: (page: number, pages: number) => string;
+};
+
+export type DataTableProps<T, K extends string | number = string | number> = ElementProps<
+	'table',
+	{
+		caption: string;
+		columns: readonly Column<T>[];
+		rows: readonly T[];
+		rowKey: (row: T) => K;
+		sort?: Sort;
+		manualSort?: boolean;
+		onSortChange?: (next?: Sort) => void;
+		selection?: TableSelection<T>;
+		selectedKeys?: K[];
+		onSelectionChange?: (keys: K[]) => void;
+		pagination?: TablePagination;
+		/** One-based page number. */
+		page?: number;
+		onPageChange?: (page: number) => void;
+		empty?: Snippet;
+	}
+>;
+
 /** Fixed option dimensions in CSS pixels. Set virtual to true for the defaults. */
 export type VirtualOptions = {
 	rowHeight?: number;
