@@ -110,6 +110,10 @@ export type ComboboxProps<T extends Option = Option> = Omit<
 	empty?: string;
 	/** Use false for externally ranked results. */
 	filter?: false | ((item: T, query: string) => boolean);
+	/** Resolve committed records independently of the current search results. */
+	resolveSelection?: (value: string) => T | undefined;
+	/** A row was confirmed without changing its ID. */
+	onReselect?: (item: T) => void;
 	/** Display an existing selection missing from the current result page. */
 	selectedItem?: T;
 	unavailable?: string;
@@ -125,7 +129,7 @@ export type OptionLoader<T extends Option = Option> = (
 
 export type AsyncComboboxProps<T extends Option = Option> = Omit<
 	ComboboxProps<T>,
-	'items' | 'filter'
+	'items' | 'filter' | 'resolveSelection' | 'onReselect'
 > & {
 	load: OptionLoader<T>;
 	/** Delay before starting the request in milliseconds. Defaults to 250. */

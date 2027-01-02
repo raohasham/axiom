@@ -27,6 +27,8 @@
 		filter,
 		allowDeselect = false,
 		selectedItem,
+		resolveSelection,
+		onReselect,
 		onQueryChange,
 		resultsLabel,
 		onOpenChange,
@@ -49,10 +51,12 @@
 				)
 			: items;
 	});
-	let selected = $derived(
-		items.find((item) => item.value === value) ??
-			(selectedItem?.value === value ? selectedItem : undefined)
-	);
+	let selected = $derived.by(() => {
+		const record = resolveSelection
+			? resolveSelection(value)
+			: (items.find((item) => item.value === value) ?? selectedItem);
+		return record?.value === value ? record : undefined;
+	});
 	let missing = $derived(!!value && !selected);
 	// Retain the owner's key during a refresh but never submit an unresolved ID.
 	let submitted = $derived(missing ? '' : value);
@@ -72,12 +76,23 @@
 	// Both the Bits UI binding and the virtual renderer commit through this gate.
 	function commit(next: string) {
 		if (blocked(ref, rest.disabled)) return;
+		// Bits UI normally closes silently on reselection. When the caller needs
+		// the confirmed row, request a toggle and consume it without clearing the ID.
+		// A previously unresolved ID can also be explicitly confirmed here.
+		if (onReselect && value && (next === value || (!next && !allowDeselect && submitted && open))) {
+			const item = matches.find((item) => item.value === value);
+			if (item && !item.disabled) onReselect(item);
+			if (!next) dismiss();
+			return;
+		}
 		value = next;
 		onValueChange?.(next);
+		// The primitive keeps its draft open on a toggle. Match virtual clearing.
+		if (!next && allowDeselect) dismiss();
 	}
 	function choose(next: string) {
 		if (blocked(ref, rest.disabled)) return;
-		if (next !== value || allowDeselect) commit(next === value ? '' : next);
+		if (next !== submitted || allowDeselect || onReselect) commit(next === submitted ? '' : next);
 		dismiss();
 		ref?.focus({ preventScroll: true });
 	}
@@ -89,7 +104,7 @@
 	type="single"
 	items={options}
 	inputValue={display}
-	{allowDeselect}
+	allowDeselect={allowDeselect || !!onReselect}
 	bind:value={() => submitted, commit}
 	bind:open
 	{onOpenChange}
@@ -146,7 +161,7 @@
 					items={matches}
 					editable
 					filtering={query !== undefined}
-					{value}
+					value={submitted}
 					{virtual}
 					{option}
 					{choose}
@@ -157,7 +172,7 @@
 			{:else}<Combobox.Viewport>
 					{#each matches as item (item.value)}
 						<Combobox.Item value={item.value} label={item.label} disabled={item.disabled}>
-							{#if option}{@render option(item, item.value === value)}{:else}{item.label}{/if}
+							{#if option}{@render option(item, item.value === submitted)}{:else}{item.label}{/if}
 						</Combobox.Item>
 					{:else}
 						<div role="option" aria-disabled="true" aria-selected="false">{empty}</div>

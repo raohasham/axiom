@@ -417,6 +417,8 @@ export const catalog = [
 			['form', 'owner form ID', 'nearest form'],
 			['bind:value', 'string', 'empty'],
 			['filter', 'false or (item, query) => boolean', 'substring'],
+			['resolveSelection', '(value) => T or undefined', 'items or selectedItem'],
+			['onReselect', '(item) => void', 'optional'],
 			['allowDeselect', 'boolean', 'false'],
 			['unavailable', 'string', 'Selection unavailable'],
 			['selectedItem', 'T matching the saved value', 'optional'],

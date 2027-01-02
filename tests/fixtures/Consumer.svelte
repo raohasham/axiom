@@ -79,6 +79,12 @@
 	let tagChanges = $state(0);
 	let uploads = $state<string[]>([]);
 	let validity = $state<string[]>([]);
+	let revision = $state('Bravo');
+	let remoteId = $state('');
+	let valueEvents = $state(0);
+	let itemEvents = $state(0);
+	let deselect = $state(false);
+	const directory = async () => [{ value: 'b', label: revision }];
 	let ready = $state(false);
 	onMount(() => {
 		ready = true;
@@ -351,3 +357,22 @@
 	/>
 	<span data-count>{tagChanges}</span>
 </form>
+
+<form id="directory" onsubmit={(e) => e.preventDefault()}>
+	<AsyncCombobox
+		name="employee"
+		label="Employee"
+		required
+		load={directory}
+		debounce={0}
+		bind:value={remoteId}
+		{virtual}
+		allowDeselect={deselect}
+		onValueChange={() => valueEvents++}
+		onItemChange={() => itemEvents++}
+	/>
+	<span data-calls>{remoteId}/{valueEvents}/{itemEvents}</span>
+</form>
+<button onclick={() => (revision = 'New Bravo')}>Rename employee</button>
+<button onclick={() => (remoteId = 'b')}>Load unresolved ID</button>
+<label><input type="checkbox" bind:checked={deselect} /> Allow clearing employee</label>

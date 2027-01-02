@@ -78,7 +78,11 @@
 	bind:value
 	{allowDeselect}
 	items={rows}
-	selectedItem={selection}
+	resolveSelection={() => selection}
+	onReselect={(item) => {
+		picked = item;
+		selection = item;
+	}}
 	filter={false}
 	empty={message}
 	{resultsLabel}
