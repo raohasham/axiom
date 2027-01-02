@@ -1,5 +1,13 @@
 <script lang="ts">
-	import { Avatar, AvatarGroup, TagInput, Select, Combobox, MultiSelect } from '#lib';
+	import {
+		Avatar,
+		AvatarGroup,
+		TagInput,
+		CheckboxGroup,
+		Select,
+		Combobox,
+		MultiSelect
+	} from '#lib';
 	import { onMount } from 'svelte';
 	const people = [
 		{ id: 'one', name: 'Sam Bell', department: 'private-team', hidden: true },
@@ -26,6 +34,17 @@
 	function changed() {
 		calls++;
 	}
+	const updates = [
+		{ value: 'sms', label: 'SMS', kind: 'mobile', disabled: true, hidden: true },
+		{ value: 'news', label: 'News', kind: 'weekly' },
+		{ value: 'alerts', label: 'Alerts', kind: 'daily' }
+	] as const;
+	let preferences = $state(['sms', 'news']);
+	let pause = $state(false);
+	let cancel = $state(false);
+	let alternate = $state(false);
+	let error = $state(false);
+	let edits = $state(0);
 	let changes = $state(0);
 	let ready = $state(false);
 	onMount(() => {
@@ -36,7 +55,7 @@
 <div data-ready={ready}>
 	<AvatarGroup {people} label="Team" />
 	<Avatar name="Explicit" data-explicit="kept" />
-	<form id="codes">
+	<form id="codes" onreset={(event) => event.preventDefault()}>
 		<TagInput
 			name="codes"
 			label="Codes"
@@ -44,6 +63,7 @@
 			pattern="[A-Z]+"
 			onValueChange={() => changes++}
 		/>
+		<button type="reset">Cancel code reset</button>
 		<span data-count>{changes}</span>
 	</form>
 </div>
@@ -120,3 +140,34 @@
 <button onclick={() => (items = items.filter((item) => item.value !== 'dog'))}>Remove dog</button>
 <button onclick={() => (items[1].disabled = true)}>Disable dog</button>
 <button onclick={() => (items = animals())}>Restore</button>
+
+<form
+	id="updates"
+	onreset={(event) => {
+		if (cancel) event.preventDefault();
+	}}
+>
+	<button type="reset">Reset messages</button>
+</form>
+<form id="other"></form>
+<label><input type="checkbox" bind:checked={cancel} /> Cancel reset</label>
+<label><input type="checkbox" bind:checked={pause} /> Pause messages</label>
+<label><input type="checkbox" bind:checked={alternate} /> Move to another form</label>
+<label><input type="checkbox" bind:checked={error} /> Server error</label>
+<CheckboxGroup
+	form={alternate ? 'other' : 'updates'}
+	legend="Notifications"
+	items={updates}
+	name="messages"
+	bind:value={preferences}
+	disabled={pause}
+	orientation="horizontal"
+	required
+	requiredLabel="Choose one"
+	requiredMessage="Choose a channel."
+	error={error ? 'Please update your account.' : undefined}
+	onValueChange={() => edits++}
+>
+	{#snippet option(item, checked)}{item.label} {item.kind} {checked ? 'on' : 'off'}{/snippet}
+</CheckboxGroup>
+<span id="preferences">{preferences.join(',')}</span><span id="edits">{edits}</span>

@@ -28,6 +28,7 @@ for (const path of ['/', '/ssr.html']) {
 		await input.press('Enter');
 		await expect(form.locator('[data-count]')).toHaveText('1');
 		expect(await entries()).toEqual(['ABC']);
+		await form.getByText('Cancel code reset').click();
 		await input.fill('more');
 		await input.press(',');
 		await expect(input).toHaveValue('more');

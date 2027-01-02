@@ -168,6 +168,39 @@ Use `name`, `required`, `form`, `disabled`, native events and value bindings dir
 
 An adapter can replace the getter, setter and error string with its own API. Validate submitted values on the server. A TagInput with a name emits repeated entries, read with `formData.getAll('topics')`. The TagInput draft is excluded from the submission. An HTML `pattern` applies to each trimmed candidate before it becomes a tag. A rejected draft stays editable and triggers no value callback. Validate any values supplied directly by the application separately. Required tags must be committed before submitting. A native reset restores the initial tags unless the reset was canceled. Use `requiredMessage`, `announce` and `removeLabel` to localize the control. An unchecked native checkbox or switch contributes no value. Controlled composite state should be reset in the owning form. Files use `FileList` in the browser and multipart encoding on submission.
 
+### Checkbox groups
+
+Use [CheckboxGroup](../src/examples/CheckboxGroup.svelte) for a short list of independent choices. It renders a native fieldset, legend, labels and checkboxes. The optional snippet receives the original typed record and a checked flag. Include readable label text and keep other interactive elements outside each label.
+
+```svelte
+<script lang="ts">
+	import { CheckboxGroup } from '@raohasham/axiom-ui';
+	const options = [
+		{ value: 'email', label: 'Email', frequency: 'Daily' },
+		{ value: 'app', label: 'In-app', frequency: 'Instant' }
+	] as const;
+	let value = $state(['email']);
+</script>
+
+<CheckboxGroup
+	legend="Delivery channels"
+	items={options}
+	name="channel"
+	bind:value
+	required
+	hint="Choose one or both channels."
+>
+	{#snippet option(item)}
+		<span>{item.label}</span><small>{item.frequency}</small>
+	{/snippet}
+</CheckboxGroup>
+```
+
+- Each value must be unique. Read `formData.getAll('channel')` for enabled, checked choices in document order. The bound array can retain disabled or temporarily absent IDs. Supply `form` to associate the fieldset and every checkbox with a form elsewhere on the page.
+- The native required attribute applies to individual checkboxes. Axiom instead uses browser constraint validation on the first enabled checkbox to require at least one enabled selection after hydration. A disabled group or one with no enabled options is inactive. Always enforce the rule on the server. Use `requiredLabel` and `requiredMessage` to translate the legend annotation and validation feedback.
+- Use `error` to present a group-level server response. The application decides when to clear it. An uncanceled reset restores the initial array and clears local validation feedback. `onValueChange` receives a new array on a toggle or reset.
+- Choose `orientation="horizontal"` for short labels that can wrap across rows. Set `--ax-checkbox-gap` on the fieldset to control spacing. Use `[data-part="options"]` and `[data-part="option"]` under `[data-ax="checkbox-group"]` for custom layouts.
+
 ## Tables and server queries
 
 Pass readonly records and a stable key function to DataTable. A column comparator enables the sort header. Supply `manualSort` and handle `onSortChange` to drive a server query while preserving the server's row order. Reset pagination on sort changes. Map the sort key to a server-side allowlist. For a headless table library, pass its visible row model and render cells through typed snippets. Application data fetching stays outside the table.

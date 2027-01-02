@@ -27,6 +27,24 @@ export type Option = {
 	label: string;
 	disabled?: boolean;
 };
+export type CheckboxGroupProps<T extends Option = Option> = ElementProps<
+	'fieldset',
+	{
+		legend: string;
+		items: readonly T[];
+		value?: string[];
+		onValueChange?: (next: string[]) => void;
+		hint?: string;
+		error?: string;
+		/** Require one or more enabled choices. */
+		required?: boolean;
+		requiredLabel?: string;
+		requiredMessage?: string;
+		orientation?: 'vertical' | 'horizontal';
+		option?: Snippet<[T, boolean]>;
+		children?: never;
+	}
+>;
 export type Sort = { key: string; direction: 'asc' | 'desc' };
 export type Column<T> = {
 	key: string;

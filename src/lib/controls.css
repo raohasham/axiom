@@ -241,6 +241,52 @@
 			padding: 0;
 		}
 	}
+	[data-ax='checkbox-group'] {
+		margin: 0;
+		padding: 0;
+		border: none;
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
+		& > legend {
+			padding: 0;
+			font-weight: 550;
+			max-inline-size: 100%;
+		}
+		& small {
+			color: var(--ax-muted);
+			font-weight: 400;
+			font-size: 0.8rem;
+		}
+		& > legend small {
+			margin-inline-start: 0.4rem;
+		}
+		& > [role='alert'] {
+			color: var(--ax-danger);
+		}
+		& > [data-part='options'] {
+			display: flex;
+			flex-direction: column;
+			gap: var(--ax-checkbox-gap, 0.35rem);
+			margin-block: 0.45rem;
+		}
+		&[data-orientation='horizontal'] > [data-part='options'] {
+			flex-direction: row;
+			flex-wrap: wrap;
+			column-gap: var(--ax-checkbox-gap, 1rem);
+		}
+		& [data-part='option'] {
+			display: flex;
+			align-items: center;
+			gap: 0.6rem;
+			cursor: pointer;
+			min-block-size: 28px;
+			min-inline-size: 0;
+		}
+		& [data-part='option']:has(:disabled) {
+			color: var(--ax-muted);
+			cursor: not-allowed;
+		}
+	}
 	[data-ax='checkbox'],
 	[data-ax='switch'] {
 		margin: 0;

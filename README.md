@@ -1,6 +1,6 @@
 # Axiom UI
 
-A Svelte 5 component library with TypeScript declarations, optional CSS and a searchable catalog. Each of the 71 catalog entries pairs a live example with its source, key properties and interaction guidance.
+A Svelte 5 component library with TypeScript declarations, optional CSS and a searchable catalog. Each of the 72 catalog entries pairs a live example with its source, key properties and interaction guidance.
 
 **Preview status** · The package is available from this checkout. There is no npm release. The repository currently specifies `UNLICENSED`. The owner must choose distribution terms before third-party reuse.
 
@@ -60,7 +60,7 @@ Add `data-axiom` to your document's html element to scope compound styles, inclu
 
 | Need                   | Entry point                      | Example                                                                                    |
 | ---------------------- | -------------------------------- | ------------------------------------------------------------------------------------------ |
-| Native form semantics  | `@raohasham/axiom-ui`            | [Field](src/examples/Field.svelte), [Checkbox](src/examples/Checkbox.svelte)               |
+| Native form semantics  | `@raohasham/axiom-ui`            | [Field](src/examples/Field.svelte), [CheckboxGroup](src/examples/CheckboxGroup.svelte)     |
 | Configured controls    | `@raohasham/axiom-ui`            | [Select](src/examples/Select.svelte), [Calendar](src/examples/Calendar.svelte)             |
 | Custom composition     | `@raohasham/axiom-ui`            | [Dialog](src/examples/Dialog.svelte), [Tabs](src/examples/Tabs.svelte)                     |
 | Lower-level primitives | `@raohasham/axiom-ui/primitives` | Bits UI namespaces, including Select.Root and Calendar.Root                                |
@@ -69,7 +69,7 @@ Add `data-axiom` to your document's html element to scope compound styles, inclu
 
 For an individual Axiom component, use a direct default import such as `import Button from '@raohasham/axiom-ui/components/Button.svelte'`. This skips the main module graph in development. Compound families are available through the root or primitives entry.
 
-The package includes 39 Axiom components, 31 compound APIs backed by Bits UI and toast support from svelte-sonner. See the [component source](src/lib/components), [complete export list](src/lib/index.ts) and [examples](src/examples). Catalog code uses the internal `#lib` alias. The copy button in the catalog uses the installable package name.
+The package includes 40 Axiom components, 31 compound APIs backed by Bits UI and toast support from svelte-sonner. See the [component source](src/lib/components), [complete export list](src/lib/index.ts) and [examples](src/examples). Catalog code uses the internal `#lib` alias. The copy button in the catalog uses the installable package name.
 
 ## Working with large lists
 

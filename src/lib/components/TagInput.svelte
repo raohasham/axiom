@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onFormReset } from '../internal/form-reset.js';
 	import { untrack } from 'svelte';
 	import VisuallyHidden from './VisuallyHidden.svelte';
 	import type { ElementProps } from '../types.js';
@@ -39,19 +40,11 @@
 		ref?.setCustomValidity(required && !value.length ? requiredMessage : '');
 	});
 	function resetWithForm(node: HTMLInputElement) {
-		// The form attribute can change independently of the input.
-		const root = node.getRootNode();
-		function reset(event: Event) {
-			if (event.target !== node.form) return;
-			queueMicrotask(() => {
-				if (event.defaultPrevented || !node.isConnected || node.form !== event.target) return;
-				draft = '';
-				status = '';
-				update([...initial]);
-			});
-		}
-		root.addEventListener('reset', reset, true);
-		return () => root.removeEventListener('reset', reset, true);
+		return onFormReset(node, () => {
+			draft = '';
+			status = '';
+			update([...initial]);
+		});
 	}
 	function update(tags: string[]) {
 		value = tags;

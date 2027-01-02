@@ -43,6 +43,7 @@ export { default as Badge } from './components/Badge.svelte';
 export { default as Button } from './components/Button.svelte';
 export { default as ButtonGroup } from './components/ButtonGroup.svelte';
 export { default as Card } from './components/Card.svelte';
+export { default as CheckboxGroup } from './components/CheckboxGroup.svelte';
 export { default as Checkbox } from './components/Checkbox.svelte';
 export { default as AsyncCombobox } from './components/AsyncCombobox.svelte';
 export { default as Combobox } from './components/Combobox.svelte';

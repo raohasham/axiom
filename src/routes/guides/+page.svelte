@@ -15,8 +15,10 @@
 	<h2>Choose a starting point</h2>
 	<p>
 		Native controls like <a href="/components/input">Input</a> support browser form submission and
-		validation. Use <a href="/components/field">Field</a> to connect a control to a visible label, hint
-		and error message.
+		validation. Use <a href="/components/field">Field</a> to connect a control to a visible label,
+		hint and error message. For multiple related choices,
+		<a href="/components/checkbox-group">Checkbox Group</a> provides a shared legend and validates the
+		enabled selections.
 	</p>
 	<p>
 		For a frequently used pattern such as <a href="/components/combobox">Combobox</a>, supply your

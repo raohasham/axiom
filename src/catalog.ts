@@ -183,6 +183,27 @@ export const catalog = [
 		]
 	},
 	{
+		name: 'CheckboxGroup',
+		title: 'Checkbox Group',
+		slug: 'checkbox-group',
+		category: 'Forms',
+		summary: 'Pick several options with a shared legend, validation message and form name.',
+		tip: 'Press Space to toggle the focused checkbox. Clear all enabled channels and apply to test required validation. Reset restores the original selection. Read checked, enabled entries using FormData.getAll.',
+		icon: ListChecks,
+		api: [
+			['legend', 'string', 'required'],
+			['items', 'readonly T[] where T extends Option', 'required'],
+			['bind:value', 'string[]', 'empty'],
+			['name / form', 'string', 'optional'],
+			['required / disabled', 'boolean', 'false'],
+			['hint / error', 'string', 'optional'],
+			['requiredLabel / requiredMessage', 'string', 'English'],
+			['orientation', 'vertical or horizontal', 'vertical'],
+			['option', 'Snippet of item and checked', 'optional'],
+			['onValueChange', '(next: string[]) => void', 'optional']
+		]
+	},
+	{
 		name: 'Select',
 		title: 'Select',
 		slug: 'select',
