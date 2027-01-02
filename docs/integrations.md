@@ -181,3 +181,15 @@ Set `navigation="select"` on Calendar to offer month and year jump controls. Sup
 ## Integration constraints
 
 Axiom consumes Svelte as a peer. SvelteKit 3 runs the catalog. Bits UI 2.24.5 depends on runed 0.35, whose optional Kit peer currently declares Kit 2. A dependency audit using `npm ls @sveltejs/kit` may flag that peer despite successful installation. Keep the lockfile and recheck when updating Bits UI. The package smoke test builds without Kit in its own dependencies.
+
+### Checking dependency declarations
+
+The [isolated consumer](../tests/package-smoke.ts) installs the archive under the system temporary directory. It runs TypeScript with `skipLibCheck: false`. With Bits UI 2.24.5 and its svelte-toolbelt dependency, declarations reference `csstype` and the `NodeJS` namespace. For this dependency set, install the compatible development types in the consuming project.
+
+```sh
+npm install --save-dev --save-exact csstype@3.1.3 @types/node@24.19.5
+```
+
+If the consumer restricts `compilerOptions.types`, include `node` alongside its existing entries. The Vite fixture uses `["vite/client", "node"]`. Newer csstype releases can lack aliases referenced upstream, including `BlockOverflow`. Review this compatibility setup when updating Bits UI. Axiom does not import Node APIs into browser components.
+
+Run `npm run test:package -- --browser` to exercise both a client mount and hydration from the packed library. The fixture uses port 4174 and the project Playwright configuration. `npm run verify` includes this check.

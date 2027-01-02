@@ -43,7 +43,7 @@
 		"test": "node --test tests/*.test.ts",
 		"test:browser": "playwright test",
 		"test:package": "npm run package && node tests/package-smoke.ts",
-		"verify": "npm run lint && npm run check && npm test && npm run test:package && npm run build && npm run test:browser",
+		"verify": "npm run lint && npm run check && npm test && npm run test:package -- --browser && npm run build && npm run test:browser",
 		"test:a11y": "playwright test --config playwright.audit.config.ts"
 	},
 	"peerDependencies": {

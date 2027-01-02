@@ -1,12 +1,13 @@
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { strict as assert } from 'node:assert';
 
 const root = process.cwd();
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
-const cwd = mkdtempSync(join(root, '.svelte-kit/consumer-'));
+const cwd = mkdtempSync(join(tmpdir(), 'axiom-consumer-'));
 function run(
 	command: string,
 	args: string[],
@@ -28,6 +29,7 @@ try {
 		'@internationalized/date',
 		'@sveltejs/vite-plugin-svelte',
 		'@sveltejs/ts-content-mapper',
+		'@types/node',
 		'typescript',
 		'vite'
 	];
@@ -39,6 +41,7 @@ try {
 			type: 'module',
 			dependencies: {
 				...Object.fromEntries(deps.map((key) => [key, pkg.devDependencies[key]])),
+				csstype: '3.1.3',
 				[pkg.name]: 'file:./' + archive
 			}
 		})
@@ -52,12 +55,12 @@ try {
 				module: 'esnext',
 				target: 'esnext',
 				strict: true,
-				skipLibCheck: true,
+				skipLibCheck: false,
 				noEmit: true,
-				types: ['vite/client']
+				types: ['vite/client', 'node']
 			},
 			contentMappers: [{ package: '@sveltejs/ts-content-mapper' }],
-			include: ['App.svelte', 'server.ts', 'main.ts']
+			include: ['Fixture.svelte', 'App.svelte', 'server.ts', 'main.ts']
 		})
 	);
 	file(
@@ -94,21 +97,33 @@ try {
  <Tabs.Root value="one"><Tabs.List aria-label="Views"><Tabs.Trigger value="one">One</Tabs.Trigger></Tabs.List><Tabs.Content value="one">Details</Tabs.Content></Tabs.Root>`
 	);
 	file(
+		'Fixture.svelte',
+		readFileSync('tests/fixtures/Consumer.svelte', 'utf8').replaceAll(
+			"'#lib'",
+			"'@raohasham/axiom-ui'"
+		)
+	);
+	file(
 		'index.html',
-		'<html data-axiom><body><script type="module" src="/main.ts"></script></body></html>'
+		'<html data-axiom><body><main></main><script type="module" src="/main.ts"></script></body></html>'
 	);
 	file(
 		'main.ts',
-		`import {mount} from 'svelte';import '@raohasham/axiom-ui/styles.css';import App from './App.svelte';mount(App,{target:document.body});`
+		`import {hydrate,mount} from 'svelte';
+		import '@raohasham/axiom-ui/styles.css';
+		import Fixture from './Fixture.svelte';
+		const target=document.querySelector('main')!;
+		if(target.hasChildNodes()) hydrate(Fixture,{target,recover:false});
+		else mount(Fixture,{target});`
 	);
 	file(
 		'server.ts',
-		`import {render} from 'svelte/server';import App from './App.svelte';export const html=render(App).body;`
+		`import {render} from 'svelte/server';import App from './App.svelte';import Fixture from './Fixture.svelte';export const html=render(App).body;export const fixture=render(Fixture).body;`
 	);
 	run('npm', ['exec', '--', 'tsc', '--noEmit', '--runExternalCode']);
 	run('npm', ['exec', '--', 'vite', 'build']);
 	run('npm', ['exec', '--', 'vite', 'build', '--ssr', 'server.ts', '--outDir', 'server']);
-	const { html } = await import(pathToFileURL(join(cwd, 'server/server.js')).href);
+	const { html, fixture } = await import(pathToFileURL(join(cwd, 'server/server.js')).href);
 	const controls = html.match(/<(?:button|input)\b[^>]*role="combobox"[^>]*>/g) ?? [];
 	assert.equal(controls.length, 4);
 	for (const control of controls) assert.match(control, /aria-required="true"/);
@@ -125,6 +140,24 @@ try {
 		'aria-label="Search"'
 	])
 		assert.ok(html.includes(content), content);
+	assert.doesNotMatch(fixture, /private-team|jo@example\.invalid/);
+	assert.match(fixture, /data-explicit="kept"/);
+	if (process.argv.includes('--browser')) {
+		const template = readFileSync(join(cwd, 'dist/index.html'), 'utf8');
+		file(
+			'dist/ssr.html',
+			template.replace('<main></main>', () => '<main>' + fixture + '</main>')
+		);
+		execFileSync(
+			'npm',
+			['exec', '--', 'playwright', 'test', '--config', 'playwright.consumer.config.ts'],
+			{
+				cwd: root,
+				stdio: 'inherit',
+				env: { ...process.env, AXIOM_CONSUMER: cwd }
+			}
+		);
+	}
 	console.log('Consumer type checking, client build and server rendering passed.');
 } finally {
 	rmSync(cwd, { recursive: true, force: true });

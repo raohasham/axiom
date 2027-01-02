@@ -62,9 +62,20 @@
 		status = announce(tag, 'remove');
 		ref?.focus();
 	}
-	function add() {
+	function add(input: HTMLInputElement) {
 		const tag = draft.trim();
 		if (!tag || value.length >= limit) return;
+		// Validate the exact trimmed candidate with the browser's pattern syntax.
+		// The live input may also have a required error until the first tag exists.
+		if (input.pattern) {
+			const candidate = input.ownerDocument.createElement('input');
+			candidate.pattern = input.pattern;
+			candidate.value = tag;
+			if (candidate.validity.patternMismatch) {
+				status = candidate.validationMessage;
+				return;
+			}
+		}
 		if (!value.includes(tag)) {
 			update([...value, tag]);
 			status = announce(tag, 'add');
@@ -107,7 +118,7 @@
 				return;
 			if (event.key === 'Enter' || event.key === ',') {
 				event.preventDefault();
-				add();
+				add(event.currentTarget);
 			} else if (event.key === 'Backspace' && !draft && value.length)
 				remove(value[value.length - 1]);
 		}}

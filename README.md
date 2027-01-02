@@ -25,6 +25,8 @@ Run `npm pack` at the repository root. In an authorized test application with a 
 npm install /path/to/axiom/raohasham-axiom-ui-0.1.0.tgz @internationalized/date@^3.8.1
 ```
 
+For strict dependency declaration checks, see the [verified TypeScript setup](docs/integrations.md#checking-dependency-declarations) for Bits UI 2.24.5.
+
 Add `data-axiom` to your document's html element to scope compound styles, including content portaled to the body. Import the theme once in the app entry or root layout. Set `data-theme="dark"` on the same element for the dark palette.
 
 ```svelte

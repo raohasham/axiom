@@ -17,7 +17,12 @@
 </script>
 
 <div {...rest} bind:this={ref} role="group" aria-label={label} data-ax="avatar-group">
-	{#each visible as { id, ...person } (id)}<Avatar {...person} {size} />{/each}
+	{#each visible as { id, name, src, fallback } (id)}<Avatar
+			{name}
+			{src}
+			{fallback}
+			{size}
+		/>{/each}
 	{#if visible.length < people.length}<Avatar
 			{size}
 			name={people
