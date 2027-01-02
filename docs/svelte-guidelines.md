@@ -60,3 +60,10 @@ Prefer native form controls and validation when suitable. For widgets with custo
 ## Definition of done
 
 Add the implementation or compound export, optional styles, a runnable src/examples file and a catalog entry with a description, key properties and interaction notes. Add a regression test for expected behavior. Run `npm run verify` from a clean install. Inspect the catalog in both themes and check keyboard-only operation. Record caveats and next priorities in ROADMAP.md.
+
+## Compiler and type checks
+
+- Use runes for first-party Svelte templates, including static examples. The SvelteKit Vite config imports [the compiler options](../scripts/compiler-options.ts) for the catalog and its tooling. Dependencies retain independent mode detection. See the [Svelte compiler options](https://svelte.dev/docs/svelte/svelte-compiler#CompileOptions).
+- Run `npm run lint` for formatting, parsed TypeScript checks and strict library checks with `noUncheckedIndexedAccess`. Handle a missing array element before reading its properties. Keep an option and its position together when building a virtual window.
+- Narrow untrusted values at the boundary. Avoid explicit `any`, double assertions through `unknown` and TypeScript suppressions. Use an explained `@ts-expect-error` only for a negative type test that would fail if the package started accepting an unsupported prop.
+- Check both ends of the supported Svelte range. `npm run verify` covers the development version. `npm run test:package -- --minimum --browser` tests an isolated consumer with the minimum compiler and runtime.
