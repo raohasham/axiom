@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { visit } from './visit.js';
 import AxeBuilder from '@axe-core/playwright';
 import { readdirSync } from 'node:fs';
 
@@ -23,7 +24,7 @@ for (const theme of ['light', 'dark']) {
 		for (const path of paths) {
 			await test.step(path, async () => {
 				await page.setViewportSize({ width: 1320, height: 900 });
-				const response = await page.goto(path);
+				const response = await visit(page, path);
 				expect(response?.ok(), path).toBe(true);
 				await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 				await page.evaluate(() => document.fonts.ready);

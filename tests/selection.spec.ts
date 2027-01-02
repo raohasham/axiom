@@ -1,8 +1,9 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
+import { visit } from './visit.js';
 import AxeBuilder from '@axe-core/playwright';
 
 async function largeList(page: Page, slug: string) {
-	await page.goto('/components/' + slug);
+	await visit(page, '/components/' + slug);
 	const demo = page.locator('.demo');
 	await demo.getByRole('checkbox').check();
 	return demo.getByRole('combobox');
@@ -117,7 +118,7 @@ test('multi-select preserves selections, form entries and focus with either rend
 	page
 }) => {
 	for (const virtual of [false, true]) {
-		await page.goto('/components/multi-select');
+		await visit(page, '/components/multi-select');
 		const demo = page.locator('.demo');
 		if (virtual) await demo.getByRole('checkbox').check();
 		const control = demo.getByRole('combobox', { name: 'Projects' });

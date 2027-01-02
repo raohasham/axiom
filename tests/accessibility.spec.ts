@@ -1,10 +1,11 @@
 import { test, expect } from '@playwright/test';
+import { visit } from './visit.js';
 import AxeBuilder from '@axe-core/playwright';
 
 test('tag validation requires submitted tags and respects IME, cancellation and form resets', async ({
 	page
 }) => {
-	await page.goto('/components/tag-input');
+	await visit(page, '/components/tag-input');
 	const input = page.locator('.demo').getByRole('textbox');
 	await input.press('Backspace');
 	await input.press('Backspace');
@@ -37,14 +38,14 @@ test('reduced motion, forced colors and keyboard scrolling', async ({ page, brow
 		reducedMotion: 'reduce',
 		...(browserName === 'chromium' ? { forcedColors: 'active' } : {})
 	});
-	await page.goto('/components/spinner');
+	await visit(page, '/components/spinner');
 	await expect(page.locator('.demo [data-ax=spinner]').first()).toHaveCSS('animation-name', 'none');
-	await page.goto('/components/virtual-list');
+	await visit(page, '/components/virtual-list');
 	const list = page.getByRole('region', { name: 'Customers' });
 	await expect(list).toHaveAttribute('tabindex', '0');
 	await list.press('End');
 	await expect(list.getByText('Customer 10000', { exact: true })).toBeVisible();
-	await page.goto('/components/switch');
+	await visit(page, '/components/switch');
 	const toggle = page.getByRole('switch', { name: 'Email alerts' });
 	if (browserName === 'chromium') await expect(toggle).toHaveCSS('appearance', 'auto');
 	await toggle.press('Space');
@@ -58,14 +59,14 @@ test('date picker dialogs are named and search results work with the keyboard', 
 		['date-picker', 'Choose due date'],
 		['date-range-picker', 'Choose stay dates']
 	]) {
-		await page.goto('/components/' + slug);
+		await visit(page, '/components/' + slug);
 		const trigger = page.getByRole('button', { name: 'Open calendar' });
 		await trigger.press('Enter');
 		await expect(page.getByRole('dialog', { name: label })).toBeVisible();
 		await page.keyboard.press('Escape');
 		await expect(trigger).toBeFocused();
 	}
-	await page.goto('/');
+	await visit(page, '/');
 	const quick = page.getByRole('button', { name: 'Quick search' });
 	await quick.press('Enter');
 	const dialog = page.getByRole('dialog');
@@ -84,7 +85,7 @@ test('quick search, pickers and empty comboboxes pass open-state WCAG checks', a
 	test.skip(browserName !== 'chromium', 'Axe runs once in Chromium');
 	test.setTimeout(120000);
 	for (const slug of ['date-picker', 'date-range-picker', 'combobox', 'quick']) {
-		await page.goto(slug === 'quick' ? '/' : '/components/' + slug);
+		await visit(page, slug === 'quick' ? '/' : '/components/' + slug);
 		if (slug === 'quick') await page.getByLabel('Quick search').click();
 		else if (slug === 'combobox') {
 			await page.getByRole('combobox').fill('unmatched');

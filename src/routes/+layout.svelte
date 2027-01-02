@@ -19,10 +19,12 @@
 	let { children }: LayoutProps = $props();
 	let home = $derived(page.url.pathname === '/');
 	let shortcut = $state('Ctrl K');
+	let hydrated = $state(false);
 	let search = $state(false),
 		nav = $state(false),
 		dark = $state(false);
 	onMount(() => {
+		hydrated = true;
 		shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K';
 		dark = document.documentElement.dataset.theme === 'dark';
 	});
@@ -105,7 +107,9 @@
 </header>
 <div class={{ shell: !home }}>
 	{#if !home}<aside><Sidebar /></aside>{/if}
-	<main id="main" tabindex="-1" class={{ landing: home }}>{@render children()}</main>
+	<main id="main" data-hydrated={hydrated || undefined} tabindex="-1" class={{ landing: home }}>
+		{@render children()}
+	</main>
 </div>
 <Drawer title="Axiom UI" bind:open={nav} side="start" size="19rem">
 	<Sidebar onNavigate={() => (nav = false)} />

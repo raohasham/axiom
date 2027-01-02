@@ -1,9 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
+import { ready, visit } from './visit.js';
 import AxeBuilder from '@axe-core/playwright';
 import { readdirSync } from 'node:fs';
 
 async function example(page: Page, slug: string) {
-	await page.goto('/components/' + slug);
+	await visit(page, '/components/' + slug);
 	const demo = page.locator('[data-demo="' + slug + '"]');
 	await expect(demo).toBeVisible();
 	return demo;
@@ -21,7 +22,7 @@ test('each catalog entry has a prerendered example and the example can hydrate',
 		if (/hydration_|hydration mismatch|https:\/\/svelte.dev\/e\//i.test(msg.text()))
 			errors.push(page.url() + ' ' + msg.text());
 	});
-	await page.goto('/components');
+	await visit(page, '/components');
 	const links = await page
 		.locator('.caption')
 		.evaluateAll((links) => links.map((a) => a.getAttribute('href')!));
@@ -29,7 +30,7 @@ test('each catalog entry has a prerendered example and the example can hydrate',
 		readdirSync('src/examples').filter((n) => n.endsWith('.svelte')).length
 	);
 	for (const href of links) {
-		const response = await page.goto(href);
+		const response = await visit(page, href);
 		expect(response?.status(), href).toBe(200);
 		expect(await response?.text(), href).toContain('data-demo=');
 		await expect(page.locator('main pre code'), href).toContainText('@raohasham/axiom-ui');
@@ -38,13 +39,14 @@ test('each catalog entry has a prerendered example and the example can hydrate',
 	expect(errors).toEqual([]);
 });
 test('catalog filtering, layout, theme persistence and keyboard search', async ({ page }) => {
-	await page.goto('/components');
+	await visit(page, '/components');
 	await page.getByLabel('Filter components').fill('range slider');
 	await expect(page.locator('.caption')).toHaveCount(1);
 	await page.getByLabel('List view').click();
 	await expect(page.locator('.tiles')).toHaveClass(/list/);
 	await page.getByLabel('Dark theme').click();
 	await page.reload();
+	await ready(page);
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 	await page.keyboard.press('Control+k');
 	const dialog = page.getByRole('dialog');
@@ -134,12 +136,12 @@ test('sliders respond independently to the keyboard', async ({ page }) => {
 });
 test('mobile navigation and demos fit a small screen', async ({ page }) => {
 	await page.setViewportSize({ width: 375, height: 780 });
-	await page.goto('/components');
+	await visit(page, '/components');
 	await page.getByLabel('Open navigation').click();
 	await page.getByRole('dialog').getByRole('link', { name: 'Button', exact: true }).click();
 	await expect(page).toHaveURL(/button$/);
 	for (const path of ['/', '/components/calendar', '/components/data-table', '/guides/theming']) {
-		await page.goto(path);
+		await visit(page, path);
 		expect(
 			await page.evaluate(() => document.documentElement.scrollWidth),
 			path
@@ -158,7 +160,7 @@ test('no serious or critical automated accessibility violations in core views', 
 		'/components/data-table',
 		'/components/slider'
 	]) {
-		await page.goto(path);
+		await visit(page, path);
 		if (path === '/components/dialog')
 			await page.getByRole('button', { name: 'Edit profile' }).click();
 		const result = await new AxeBuilder({ page })
@@ -233,4 +235,23 @@ test('localized calendar advances months and a drawer returns focus to its trigg
 	await dialog.getByRole('button', { name: 'Done' }).click();
 	await expect(dialog).not.toBeVisible();
 	await expect(trigger).toBeFocused();
+});
+
+test('prerendered controls become interactive after delayed JavaScript', async ({ page }) => {
+	const scripts = Promise.withResolvers<void>();
+	await page.route('**/*.js', async (route) => {
+		await scripts.promise;
+		await route.continue();
+	});
+	const trigger = page.getByRole('button', { name: 'Open calendar' });
+	try {
+		await page.goto('/components/date-range-picker', { waitUntil: 'commit' });
+		await expect(trigger).toBeVisible();
+		await expect(page.locator('main')).not.toHaveAttribute('data-hydrated');
+	} finally {
+		scripts.resolve();
+	}
+	await ready(page);
+	await trigger.press('Enter');
+	await expect(page.getByRole('dialog', { name: 'Choose stay dates' })).toBeVisible();
 });

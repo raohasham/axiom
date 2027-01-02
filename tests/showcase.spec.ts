@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
+import { visit } from './visit.js';
 
 test('showcase is interactive and the sample form stays local', async ({ page }) => {
-	await page.goto('/');
+	await visit(page, '/');
 	await page.keyboard.press('Tab');
 	await page.keyboard.press('Enter');
 	await expect(page.locator('main')).toBeFocused();
