@@ -34,7 +34,11 @@
 	let composing = $state(false);
 	let attempt = $state(0);
 	let request = $derived(
-		term !== undefined && !rest.disabled && !composing && term.length >= minChars
+		term !== undefined &&
+			!rest.disabled &&
+			!inputProps?.disabled &&
+			!composing &&
+			term.length >= minChars
 			? { term, load, debounce, attempt }
 			: null
 	);

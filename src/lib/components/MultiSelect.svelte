@@ -29,6 +29,7 @@
 		...rest
 	}: MultiSelectProps<T> = $props();
 
+	let disabled = $derived(!!(rest.disabled || triggerProps?.disabled));
 	let owner = $derived(form ?? triggerProps?.form ?? undefined);
 	let options = $derived(items.map(({ value, label, disabled }) => ({ value, label, disabled })));
 	let byValue = $derived(new Map(items.map((item) => [item.value, item])));
@@ -48,12 +49,12 @@
 
 	// Both the Bits UI binding and the virtual renderer commit through this gate.
 	function commit(next: string[]) {
-		if (blocked(ref, rest.disabled)) return;
+		if (blocked(ref, disabled)) return;
 		value = next;
 		onValueChange?.(next);
 	}
 	function toggle(key: string) {
-		if (blocked(ref, rest.disabled) || byValue.get(key)?.disabled) return;
+		if (blocked(ref, disabled) || byValue.get(key)?.disabled) return;
 		commit(value.includes(key) ? value.filter((entry) => entry !== key) : [...value, key]);
 		ref?.focus({ preventScroll: true });
 	}
@@ -62,6 +63,7 @@
 <div data-ax="multi-select">
 	<Select.Root
 		{...rest}
+		{disabled}
 		name={owner === undefined && (value.length || rest.required) ? name : undefined}
 		type="multiple"
 		items={options}
@@ -95,7 +97,7 @@
 			{name}
 			{value}
 			required={rest.required}
-			disabled={rest.disabled}
+			{disabled}
 			control={ref}
 			autocomplete={rest.autocomplete}
 		/>
@@ -112,7 +114,7 @@
 						type="button"
 						form={owner}
 						aria-label={removeLabel(item?.label ?? key)}
-						disabled={rest.disabled || item?.disabled}
+						disabled={disabled || item?.disabled}
 						onclick={() => toggle(key)}
 					>
 						×

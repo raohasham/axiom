@@ -107,6 +107,15 @@
 	let autoForm: HTMLFormElement;
 	let notifications = $state<string[]>([]);
 	let bubble = $state(false);
+	let partLocked = $state(false);
+	let controlOwner = $state<string>();
+	let choiceKey = $state('a');
+	let keys = $state(['a']);
+	// Adapters can carry extra own properties through structural typing.
+	const adapter: { class: string } = Object.assign(
+		{ class: 'adapter' },
+		{ type: 'file', name: 'draft', readonly: true, required: true }
+	);
 </script>
 
 <div data-ready={ready}>
@@ -484,3 +493,54 @@
 	<output>{JSON.stringify(notifications)}</output>
 	<button type="button" onclick={() => (bubble = true)}>Use bubbling change</button>
 </form>
+
+<form id="part-external"></form>
+<form id="part-local">
+	<Select
+		label="Project"
+		form={controlOwner}
+		items={letters}
+		name="project"
+		required
+		value={choiceKey}
+		triggerProps={{ disabled: partLocked }}
+	/>
+	<MultiSelect
+		label="Projects"
+		form={controlOwner}
+		items={letters}
+		name="projects"
+		required
+		value={keys}
+		triggerProps={{ disabled: partLocked }}
+	/>
+	<Combobox
+		label="Project search"
+		form={controlOwner}
+		items={letters}
+		name="search"
+		required
+		value={choiceKey}
+		inputProps={{ ...adapter, disabled: partLocked }}
+	/>
+	<AsyncCombobox
+		label="Project directory"
+		form={controlOwner}
+		load={lookup}
+		name="lookup"
+		required
+		selectedItem={letters[0]}
+		value={choiceKey}
+		inputProps={{ ...adapter, disabled: partLocked }}
+	/>
+</form>
+<button onclick={() => (partLocked = !partLocked)}>Toggle part lock</button>
+<button
+	onclick={() => {
+		choiceKey = '';
+		keys = [];
+	}}
+>
+	Clear part values
+</button>
+<button onclick={() => (controlOwner = 'part-external')}>Assign part owner</button>

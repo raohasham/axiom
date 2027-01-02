@@ -141,7 +141,12 @@ export type ComboboxProps<T extends Option = Option> = Omit<
 	/** Form ID for the visible control and its submitted value. Overrides the part's form. */
 	form?: string;
 	placeholder?: string;
-	inputProps?: Omit<Combobox.InputProps, 'child' | 'defaultValue' | 'ref'>;
+	inputProps?: Omit<
+		Combobox.InputProps,
+		'child' | 'defaultValue' | 'ref' | 'type' | 'name' | 'readonly' | 'required' | 'value'
+	> & {
+		type?: 'text' | 'search';
+	};
 	contentProps?: Combobox.ContentProps;
 	portalProps?: Combobox.PortalProps;
 	virtual?: boolean | VirtualOptions;

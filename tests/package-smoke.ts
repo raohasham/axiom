@@ -54,6 +54,13 @@ try {
 	file('compiler.ts', readFileSync(join(root, 'tests/compiler.ts'), 'utf8'));
 	run('node', ['compiler.ts', ...(minimum ? [minimum] : [])]);
 	file(
+		'part-types.ts',
+		readFileSync(join(root, 'tests/fixtures/part-types.ts'), 'utf8').replaceAll(
+			"'#lib'",
+			"'@raohasham/axiom-ui'"
+		)
+	);
+	file(
 		'tsconfig.json',
 		JSON.stringify({
 			compilerOptions: {
@@ -66,7 +73,7 @@ try {
 				types: ['vite/client', 'node']
 			},
 			contentMappers: [{ package: '@sveltejs/ts-content-mapper' }],
-			include: ['Fixture.svelte', 'App.svelte', 'server.ts', 'main.ts']
+			include: ['part-types.ts', 'Fixture.svelte', 'App.svelte', 'server.ts', 'main.ts']
 		})
 	);
 	file(

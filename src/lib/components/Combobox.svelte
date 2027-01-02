@@ -36,6 +36,7 @@
 		...rest
 	}: ComboboxProps<T> = $props();
 	// Keep arbitrary application metadata out of the DOM and primitive state.
+	let disabled = $derived(!!(rest.disabled || inputProps?.disabled));
 	let owner = $derived(form ?? inputProps?.form ?? undefined);
 	let options = $derived(items.map(({ label, value, disabled }) => ({ label, value, disabled })));
 	// A new editing session also resets the draft when a parent controls open.
@@ -75,7 +76,7 @@
 
 	// Both the Bits UI binding and the virtual renderer commit through this gate.
 	function commit(next: string) {
-		if (blocked(ref, rest.disabled)) return;
+		if (blocked(ref, disabled)) return;
 		// Bits UI normally closes silently on reselection. When the caller needs
 		// the confirmed row, request a toggle and consume it without clearing the ID.
 		// A previously unresolved ID can also be explicitly confirmed here.
@@ -91,7 +92,7 @@
 		if (!next && allowDeselect) dismiss();
 	}
 	function choose(next: string) {
-		if (blocked(ref, rest.disabled)) return;
+		if (blocked(ref, disabled)) return;
 		if (next !== submitted || allowDeselect || onReselect) commit(next === submitted ? '' : next);
 		dismiss();
 		ref?.focus({ preventScroll: true });
@@ -100,6 +101,7 @@
 
 <Combobox.Root
 	{...rest}
+	{disabled}
 	name={owner === undefined ? name : undefined}
 	type="single"
 	items={options}
@@ -111,6 +113,7 @@
 >
 	<Combobox.Input
 		{...inputProps}
+		defaultValue={undefined}
 		form={owner}
 		bind:ref
 		aria-label={label}
@@ -127,7 +130,7 @@
 		}}
 		oninput={(e) => {
 			inputProps?.oninput?.(e);
-			if (e.defaultPrevented || rest.disabled) return;
+			if (e.defaultPrevented || disabled) return;
 			// Paste, speech input and mobile keyboards can edit without a keydown.
 			if (!open) {
 				open = true;
@@ -140,6 +143,11 @@
 		{#snippet child({ props })}
 			<input
 				{...props}
+				type={inputProps?.type === 'search' ? 'search' : 'text'}
+				name={undefined}
+				readonly={false}
+				required={false}
+				{disabled}
 				defaultValue={current}
 				value={display}
 				aria-activedescendant={virtual
@@ -187,7 +195,7 @@
 		{name}
 		value={submitted}
 		required={rest.required}
-		disabled={rest.disabled}
+		{disabled}
 		control={ref}
 	/>
 {/if}

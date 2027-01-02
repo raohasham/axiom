@@ -30,6 +30,7 @@
 		...rest
 	}: SelectProps<T> = $props();
 	// Keep arbitrary application metadata out of the DOM and primitive state.
+	let disabled = $derived(!!(rest.disabled || triggerProps?.disabled));
 	let owner = $derived(form ?? triggerProps?.form ?? undefined);
 	let options = $derived(items.map(({ label, value, disabled }) => ({ label, value, disabled })));
 	let selected = $derived(
@@ -51,12 +52,12 @@
 
 	// Both the Bits UI binding and the virtual renderer commit through this gate.
 	function commit(next: string) {
-		if (blocked(ref, rest.disabled)) return;
+		if (blocked(ref, disabled)) return;
 		value = next;
 		onValueChange?.(next);
 	}
 	function choose(next: string) {
-		if (blocked(ref, rest.disabled)) return;
+		if (blocked(ref, disabled)) return;
 		if (next !== value || rest.allowDeselect) commit(next === value ? '' : next);
 		dismiss();
 		ref?.focus({ preventScroll: true });
@@ -65,6 +66,7 @@
 
 <Select.Root
 	{...rest}
+	{disabled}
 	name={owner === undefined ? name : undefined}
 	type="single"
 	items={options}
@@ -108,7 +110,7 @@
 		{name}
 		value={submitted}
 		required={rest.required}
-		disabled={rest.disabled}
+		{disabled}
 		control={ref}
 		autocomplete={rest.autocomplete}
 	/>
