@@ -6,6 +6,7 @@
 		CheckboxGroup,
 		Select,
 		Combobox,
+		AsyncCombobox,
 		MultiSelect
 	} from '#lib';
 	import { onMount } from 'svelte';
@@ -46,6 +47,31 @@
 	let error = $state(false);
 	let edits = $state(0);
 	let changes = $state(0);
+	const letters = [
+		{ value: 'a', label: 'Alpha' },
+		{ value: 'b', label: 'Bravo' },
+		{ value: 'c', label: 'Charlie' }
+	];
+	let local = $state('a');
+	let remote = $state('a');
+	let events = $state(0);
+	let saving = $state(false);
+	let loading = $state(false);
+	let aborted = $state(false);
+	function edited() {
+		events++;
+	}
+	async function lookup(query: string, signal: AbortSignal) {
+		if (query === 'slow') {
+			aborted = false;
+			loading = true;
+			signal.addEventListener('abort', () => (aborted = true), { once: true });
+			await new Promise((resolve) => setTimeout(resolve, 1100));
+			loading = false;
+			return [letters[2]];
+		}
+		return letters.filter((item) => item.label.startsWith(query));
+	}
 	let ready = $state(false);
 	onMount(() => {
 		ready = true;
@@ -171,3 +197,55 @@
 	{#snippet option(item, checked)}{item.label} {item.kind} {checked ? 'on' : 'off'}{/snippet}
 </CheckboxGroup>
 <span id="preferences">{preferences.join(',')}</span><span id="edits">{edits}</span>
+
+<form
+	id="letters"
+	onsubmit={(event) => event.preventDefault()}
+	onreset={() => {
+		local = 'a';
+		remote = 'a';
+	}}
+>
+	<fieldset id="saving" disabled={saving}>
+		<legend>
+			Letters <Select label="Exception" name="exception" items={letters} value="a" {virtual} />
+		</legend>
+		<Select
+			label="Single"
+			name="single"
+			items={letters}
+			value="a"
+			{virtual}
+			onValueChange={edited}
+		/>
+		<MultiSelect
+			label="Multiple"
+			name="multiple"
+			items={letters}
+			value={['a']}
+			{virtual}
+			onValueChange={edited}
+		/>
+		<Combobox
+			label="Local"
+			name="local"
+			items={letters}
+			bind:value={local}
+			{virtual}
+			onValueChange={edited}
+		/>
+		<AsyncCombobox
+			label="Remote"
+			name="remote"
+			selectedItem={letters[0]}
+			load={lookup}
+			debounce={0}
+			bind:value={remote}
+			{virtual}
+			onValueChange={edited}
+		/>
+	</fieldset>
+</form>
+<button onclick={() => (saving = !saving)}>Toggle saving</button>
+<span id="events">{events}</span>
+<span id="request" data-aborted={aborted}>{loading ? 'loading' : 'idle'}</span>

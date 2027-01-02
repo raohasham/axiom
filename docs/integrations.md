@@ -92,6 +92,8 @@ For pagination or a partial response, pass a known, still valid record as `selec
 
 **Preview behavior change.** Reselecting the current Combobox option now keeps the selection by default with either renderer. Applications that relied on the ordinary renderer clearing it should pass `allowDeselect={true}`. A value change emits a single callback. Closing a popup from the parent clears the temporary filter. A native form reset restores the label matching the resulting bound value. Change the owner's binding in `onreset` to reset a controlled field to a specific record.
 
+An accepted reset also dismisses open choice lists, clears the search draft and aborts outstanding remote work. Canceling the reset preserves the edit. Disabling an ancestor fieldset closes its popups and prevents pending interactions from changing the selection. The first legend follows native HTML fieldset behavior.
+
 Virtual Select, Combobox and MultiSelect track a keyboard highlight by option value when the list changes. If that row becomes unavailable, navigation falls back to the eligible current selection or the first enabled row. A filtered search starts from an enabled match. Disabled rows cannot be committed by a key press.
 
 ## Searching a remote directory

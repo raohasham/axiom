@@ -1,4 +1,5 @@
 <script lang="ts" generics="T extends Option">
+	import { blocked, watchChoiceForm } from '../internal/choice-form.js';
 	import { Select } from 'bits-ui';
 	import type { MultiSelectProps, Option } from '../types.js';
 	import SelectParts from '../internal/SelectParts.svelte';
@@ -22,6 +23,7 @@
 		virtual,
 		option,
 		chip,
+		onValueChange,
 		...rest
 	}: MultiSelectProps<T> = $props();
 
@@ -32,10 +34,24 @@
 		[triggerProps?.['aria-describedby'], description].filter(Boolean).join(' ')
 	);
 
+	function dismiss() {
+		if (!open) return;
+		open = false;
+		rest.onOpenChange?.(false);
+	}
+	$effect(() => {
+		if (open && ref) return watchChoiceForm(ref, dismiss);
+	});
+
+	// Both the Bits UI binding and the virtual renderer commit through this gate.
+	function commit(next: string[]) {
+		if (blocked(ref, rest.disabled)) return;
+		value = next;
+		onValueChange?.(next);
+	}
 	function toggle(key: string) {
-		if (rest.disabled || byValue.get(key)?.disabled) return;
-		value = value.includes(key) ? value.filter((entry) => entry !== key) : [...value, key];
-		rest.onValueChange?.(value);
+		if (blocked(ref, rest.disabled) || byValue.get(key)?.disabled) return;
+		commit(value.includes(key) ? value.filter((entry) => entry !== key) : [...value, key]);
 		ref?.focus({ preventScroll: true });
 	}
 </script>
@@ -47,7 +63,7 @@
 		type="multiple"
 		items={options}
 		bind:open
-		bind:value
+		bind:value={() => value, commit}
 	>
 		<SelectParts
 			bind:ref

@@ -1,4 +1,5 @@
 <script lang="ts" generics="T extends Option">
+	import { blocked, watchChoiceForm } from '../internal/choice-form.js';
 	import { Combobox } from 'bits-ui';
 	import VisuallyHidden from './VisuallyHidden.svelte';
 	import VirtualOptions from '../internal/VirtualOptions.svelte';
@@ -26,6 +27,7 @@
 		onQueryChange,
 		resultsLabel,
 		onOpenChange,
+		onValueChange,
 		...rest
 	}: ComboboxProps<T> = $props();
 	// Keep arbitrary application metadata out of the DOM and primitive state.
@@ -54,14 +56,25 @@
 	// The editable search is transient. Escape must restore the submitted option's label.
 	let display = $derived(open ? (query ?? current) : current);
 	let windowed = $state<ReturnType<typeof VirtualOptions<T>>>();
-	function choose(next: string) {
-		if (rest.disabled) return;
-		if (next !== value || allowDeselect) {
-			value = next === value ? '' : next;
-			rest.onValueChange?.(value);
-		}
+	function dismiss() {
+		if (!open) return;
 		open = false;
 		onOpenChange?.(false);
+	}
+	$effect(() => {
+		if (open && ref) return watchChoiceForm(ref, dismiss);
+	});
+
+	// Both the Bits UI binding and the virtual renderer commit through this gate.
+	function commit(next: string) {
+		if (blocked(ref, rest.disabled)) return;
+		value = next;
+		onValueChange?.(next);
+	}
+	function choose(next: string) {
+		if (blocked(ref, rest.disabled)) return;
+		if (next !== value || allowDeselect) commit(next === value ? '' : next);
+		dismiss();
 		ref?.focus({ preventScroll: true });
 	}
 </script>
@@ -72,7 +85,7 @@
 	items={options}
 	inputValue={display}
 	{allowDeselect}
-	bind:value={() => submitted, (next) => (value = next)}
+	bind:value={() => submitted, commit}
 	bind:open
 	{onOpenChange}
 >

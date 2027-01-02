@@ -1,4 +1,5 @@
 <script lang="ts" generics="T extends Option">
+	import { blocked, watchChoiceForm } from '../internal/choice-form.js';
 	import VisuallyHidden from './VisuallyHidden.svelte';
 	import { Select } from 'bits-ui';
 	import SelectParts from '../internal/SelectParts.svelte';
@@ -22,6 +23,7 @@
 		portalProps,
 		virtual = false,
 		option,
+		onValueChange,
 		...rest
 	}: SelectProps<T> = $props();
 	// Keep arbitrary application metadata out of the DOM and primitive state.
@@ -34,25 +36,30 @@
 	// Retain the owner's key during a refresh but never submit an unresolved ID.
 	let submitted = $derived(missing ? '' : value);
 
-	function choose(next: string) {
-		if (rest.disabled) return;
-		if (next !== value || rest.allowDeselect) {
-			value = next === value ? '' : next;
-			rest.onValueChange?.(value);
-		}
+	function dismiss() {
+		if (!open) return;
 		open = false;
 		rest.onOpenChange?.(false);
+	}
+	$effect(() => {
+		if (open && ref) return watchChoiceForm(ref, dismiss);
+	});
+
+	// Both the Bits UI binding and the virtual renderer commit through this gate.
+	function commit(next: string) {
+		if (blocked(ref, rest.disabled)) return;
+		value = next;
+		onValueChange?.(next);
+	}
+	function choose(next: string) {
+		if (blocked(ref, rest.disabled)) return;
+		if (next !== value || rest.allowDeselect) commit(next === value ? '' : next);
+		dismiss();
 		ref?.focus({ preventScroll: true });
 	}
 </script>
 
-<Select.Root
-	{...rest}
-	type="single"
-	items={options}
-	bind:value={() => submitted, (next) => (value = next)}
-	bind:open
->
+<Select.Root {...rest} type="single" items={options} bind:value={() => submitted, commit} bind:open>
 	<SelectParts
 		bind:ref
 		{open}
